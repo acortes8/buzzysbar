@@ -1,0 +1,16 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+jamaican_rum:
+  logbook: family
+  name: Aged Jamaican rum
+  kind: spirit
+
+orgeat:
+  logbook: family
+  name: Orgeat
+  kind: syrup
+
+neighbors_gin:
+  logbook: neighbors
+  name: Gin
+  kind: spirit

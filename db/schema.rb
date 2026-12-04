@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -71,6 +71,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
     t.index "logbook_id, lower((title)::text)", name: "index_books_on_logbook_id_and_lower_title", unique: true
   end
 
+  create_table "bottles", force: :cascade do |t|
+    t.bigint "ingredient_id", null: false
+    t.string "name"
+    t.date "finished_on"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ingredient_id"], name: "index_bottles_on_ingredient_id"
+  end
+
   create_table "drinks", force: :cascade do |t|
     t.string "name", null: false
     t.text "description"
@@ -79,6 +88,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
     t.bigint "logbook_id", null: false
     t.boolean "published", default: false, null: false
     t.index "logbook_id, lower((name)::text)", name: "index_drinks_on_logbook_id_and_lower_name", unique: true
+  end
+
+  create_table "ingredients", force: :cascade do |t|
+    t.bigint "logbook_id", null: false
+    t.string "name", null: false
+    t.string "kind", default: "other", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "logbook_id, lower((name)::text)", name: "index_ingredients_on_logbook_id_and_lower_name", unique: true
   end
 
   create_table "logbooks", force: :cascade do |t|
@@ -193,7 +211,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
   add_foreign_key "attendances", "occasions"
   add_foreign_key "attendances", "people"
   add_foreign_key "books", "logbooks"
+  add_foreign_key "bottles", "ingredients"
   add_foreign_key "drinks", "logbooks"
+  add_foreign_key "ingredients", "logbooks"
   add_foreign_key "occasions", "logbooks"
   add_foreign_key "occasions", "places"
   add_foreign_key "people", "logbooks"

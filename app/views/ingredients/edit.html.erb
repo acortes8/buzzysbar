@@ -1,0 +1,45 @@
+<% content_for :title, "Editing #{@ingredient.name_was}" %>
+
+<div class="mx-auto max-w-2xl space-y-6">
+  <%= link_to "← Home bar", home_bar_path, class: "text-sm text-muted hover:text-cream" %>
+
+  <% if alert.present? %>
+    <p class="flash-alert" id="alert"><%= alert %></p>
+  <% end %>
+
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <h1 class="page-title">Editing ingredient</h1>
+    <div class="actions">
+      <%= button_to "Delete", @ingredient, method: :delete, class: "button-tertiary", data: { turbo_confirm: "Delete this ingredient?" } %>
+    </div>
+  </div>
+  <div class="card">
+    <%= form_with(model: @ingredient, class: "contents") do |form| %>
+      <% if @ingredient.errors.any? %>
+        <div id="error_explanation" class="error-explanation">
+          <h2><%= pluralize(@ingredient.errors.count, "error") %> prohibited this ingredient from being saved:</h2>
+
+          <ul class="list-disc ml-6">
+            <% @ingredient.errors.each do |error| %>
+              <li><%= error.full_message %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="mb-6">
+        <%= form.label :name, class: "field-label" %>
+        <%= form.text_field :name, class: input_class(@ingredient, :name) %>
+      </div>
+
+      <div class="mb-6">
+        <%= form.label :kind, class: "field-label" %>
+        <%= form.select :kind, ingredient_kind_options, {}, class: input_class(@ingredient, :kind) %>
+      </div>
+
+      <div class="actions">
+        <%= form.submit class: "button-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

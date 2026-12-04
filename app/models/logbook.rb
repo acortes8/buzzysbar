@@ -11,6 +11,9 @@ class Logbook < ApplicationRecord
   has_many :drinks, dependent: :destroy
   has_many :recipes, through: :drinks
   has_many :books, dependent: :destroy
+  # Bottles go before their ingredients, which can't be deleted while they have any.
+  before_destroy { Bottle.where(ingredient: ingredients).destroy_all }
+  has_many :ingredients, dependent: :destroy
   has_many :users, dependent: :destroy
 
   validates :name, presence: true

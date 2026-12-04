@@ -37,6 +37,10 @@ en:
         image: "Photo"
     errors:
       models:
+        bottle:
+          attributes:
+            ingredient:
+              required: "can't be blank"
         recipe:
           attributes:
             drink:

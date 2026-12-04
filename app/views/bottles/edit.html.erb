@@ -1,0 +1,14 @@
+<% content_for :title, "Editing bottle" %>
+
+<div class="mx-auto max-w-2xl space-y-6">
+  <%= link_to "← Home bar", home_bar_path, class: "text-sm text-muted hover:text-cream" %>
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <h1 class="page-title">Editing bottle</h1>
+    <div class="actions">
+      <%= button_to "Delete", @bottle, method: :delete, class: "button-tertiary", data: { turbo_confirm: "Delete this bottle? To keep it in the history, mark it finished instead." } %>
+    </div>
+  </div>
+  <div class="card">
+    <%= render "form", bottle: @bottle %>
+  </div>
+</div>

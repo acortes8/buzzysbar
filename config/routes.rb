@@ -13,6 +13,9 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   resources :recipes
   resources :books, only: %i[ index show edit update destroy ]
+  resource :home_bar, only: :show
+  resources :bottles, only: %i[ new create edit update destroy ]
+  resources :ingredients, only: %i[ edit update destroy ]
   resources :cocktails, only: %i[ index show ]
   # Recipes were called beverages, and were public, until phase 4. Old links go
   # to the public pages, where an unpublished recipe is a 404.

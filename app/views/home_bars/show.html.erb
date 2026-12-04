@@ -1,0 +1,35 @@
+<% content_for :title, "Home bar" %>
+
+<div class="space-y-7">
+  <% if notice.present? %>
+    <p class="flash-notice" id="notice"><%= notice %></p>
+  <% end %>
+
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="page-title">Home bar</h1>
+      <p class="mt-1 text-muted">What we keep at home, by ingredient. Any bottle of an ingredient counts for a recipe that calls for it.</p>
+    </div>
+    <div class="actions">
+      <%= link_to "Add a bottle", new_bottle_path, class: "button-secondary" %>
+    </div>
+  </div>
+
+  <% if @ingredients.any? %>
+    <% @ingredients.group_by(&:kind).sort_by { |kind, _| Ingredient.kinds.keys.index(kind) }.each do |kind, ingredients| %>
+      <section class="space-y-3">
+        <h2 class="section-title"><%= ingredient_kind_heading(kind) %></h2>
+        <ul class="card divide-y divide-line p-0">
+          <%= render partial: "ingredient", collection: ingredients %>
+        </ul>
+      </section>
+    <% end %>
+  <% else %>
+    <div class="card text-center">
+      <p class="text-muted">Nothing in the home bar yet.</p>
+      <div class="actions mt-4 justify-center">
+        <%= link_to "Add the first bottle", new_bottle_path, class: "button-primary" %>
+      </div>
+    </div>
+  <% end %>
+</div>
