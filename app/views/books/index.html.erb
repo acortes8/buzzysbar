@@ -20,7 +20,7 @@
             <%= link_to book.title, book, class: "text-lg font-bold text-cream after:absolute after:inset-0 hover:text-accent" %>
             <% if book.author.present? %><span class="ml-2 text-muted">by <%= book.author %></span><% end %>
           </div>
-          <span class="text-sm text-muted"><%= pluralize(book.recipes.size, "recipe") %></span>
+          <span class="text-sm text-muted"><%= pluralize(book.recipes.size, "recipe") %>, <%= book.recipes.count(&:tried?) %> made</span>
         </li>
       <% end %>
     </ul>
