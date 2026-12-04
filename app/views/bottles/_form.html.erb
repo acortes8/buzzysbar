@@ -1,0 +1,47 @@
+<%= form_with(model: bottle, class: "contents") do |form| %>
+  <% if bottle.errors.any? %>
+    <div id="error_explanation" class="error-explanation">
+      <h2><%= pluralize(bottle.errors.count, "error") %> prohibited this bottle from being saved:</h2>
+
+      <ul class="list-disc ml-6">
+        <% bottle.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-6">
+    <%= form.label :ingredient_name, "Ingredient", class: "field-label" %>
+    <%= form.text_field :ingredient_name, list: "ingredient-names", placeholder: "e.g. Aged Jamaican rum", class: input_class(bottle, :ingredient) %>
+    <datalist id="ingredient-names">
+      <% Current.logbook.ingredients.order(:name).each do |ingredient| %>
+        <option value="<%= ingredient.name %>">
+      <% end %>
+    </datalist>
+    <p class="hint">What a recipe would call for. Pick one we have, or type a new one.</p>
+  </div>
+
+  <% if bottle.new_record? %>
+    <div class="mb-6">
+      <%= form.label :ingredient_kind, "Kind (for a new ingredient)", class: "field-label" %>
+      <%= form.select :ingredient_kind, ingredient_kind_options, {}, class: input_class(bottle, :ingredient) %>
+    </div>
+  <% end %>
+
+  <div class="mb-6">
+    <%= form.label :name, "Brand or label (optional)", class: "field-label" %>
+    <%= form.text_field :name, placeholder: "e.g. Appleton Estate 12", class: input_class(bottle, :name) %>
+  </div>
+
+  <% if bottle.persisted? %>
+    <div class="mb-6">
+      <%= form.label :finished_on, "Finished on (blank if it's still open)", class: "field-label" %>
+      <%= form.date_field :finished_on, class: input_class(bottle, :finished_on) %>
+    </div>
+  <% end %>
+
+  <div class="actions">
+    <%= form.submit class: "button-primary" %>
+  </div>
+<% end %>

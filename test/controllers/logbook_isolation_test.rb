@@ -24,6 +24,9 @@ class LogbookIsolationTest < ActionDispatch::IntegrationTest
 
     get users_url
     assert_no_match users(:neighbor).email_address, response.body
+
+    get home_bar_url
+    assert_no_match bottles(:neighbors_gin).name, response.body
   end
 
   test "can't open another logbook's records" do
@@ -34,6 +37,8 @@ class LogbookIsolationTest < ActionDispatch::IntegrationTest
       place_url(places(:neighbors_bar)),
       person_url(people(:neighbor)),
       user_url(users(:neighbor)),
+      edit_bottle_url(bottles(:neighbors_gin)),
+      edit_ingredient_url(ingredients(:neighbors_gin)),
       new_log_url(occasion_id: occasions(:neighbors_night).id)
     ].each do |url|
       get url
@@ -55,12 +60,31 @@ class LogbookIsolationTest < ActionDispatch::IntegrationTest
       delete user_url(users(:neighbor))
     end
     assert_response :not_found
+
+    patch bottle_url(bottles(:neighbors_gin)), params: { bottle: { finished_on: Date.current } }
+    assert_response :not_found
+    assert_not bottles(:neighbors_gin).reload.finished?
+
+    assert_no_difference("Ingredient.count") do
+      delete ingredient_url(ingredients(:neighbors_gin))
+    end
+    assert_response :not_found
   end
 
   test "can't add photos to another logbook's occasion" do
     post occasion_photos_url(occasions(:neighbors_night)), params: { photos: [ fixture_file_upload("mai_tai.jpg", "image/jpeg") ] }
     assert_response :not_found
     assert_not occasions(:neighbors_night).photos.exists?
+  end
+
+  test "a bottle's ingredient name only finds ingredients in this logbook" do
+    assert_difference("logbooks(:family).ingredients.count") do
+      post bottles_url, params: { bottle: { ingredient_name: ingredients(:neighbors_gin).name } }
+    end
+    assert_not_equal ingredients(:neighbors_gin), Bottle.last.ingredient
+
+    get new_bottle_url(ingredient_id: ingredients(:neighbors_gin))
+    assert_select "input[name=?][value]", "bottle[ingredient_name]", count: 0
   end
 
   test "an occasion's place name only finds places in this logbook" do

@@ -10,6 +10,7 @@ class LogbookTest < ActiveSupport::TestCase
   test "destroying a logbook destroys its records" do
     logbook = logbooks(:family)
     recipe = recipes(:mai_tai)
+    bottle = bottles(:appleton)
     logbook.destroy!
 
     assert_not Occasion.exists?(logbook_id: logbook.id)
@@ -17,5 +18,7 @@ class LogbookTest < ActiveSupport::TestCase
     assert_not User.exists?(logbook_id: logbook.id)
     assert_not Drink.exists?(logbook_id: logbook.id)
     assert_not Recipe.exists?(recipe.id)
+    assert_not Ingredient.exists?(logbook_id: logbook.id)
+    assert_not Bottle.exists?(bottle.id)
   end
 end

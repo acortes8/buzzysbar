@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+appleton:
+  ingredient: jamaican_rum
+  name: Appleton Estate 12
+
+finished_appleton:
+  ingredient: jamaican_rum
+  name: Appleton Estate 12
+  finished_on: 2026-10-01
+
+orgeat:
+  ingredient: orgeat
+
+neighbors_gin:
+  ingredient: neighbors_gin
+  name: Beefeater
