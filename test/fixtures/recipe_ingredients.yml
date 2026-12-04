@@ -1,7 +1,5 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
-# The Mai Tai has ingredient lines; the Smuggler's Cove Mai Tai still has only
-# its old rich-text ingredients.
 mai_tai_rum:
   recipe: mai_tai
   ingredient: jamaican_rum
@@ -22,3 +20,33 @@ mai_tai_mint:
   ingredient: mint
   position: 2
   garnish: true
+
+# The Smuggler's Cove Mai Tai needs lime juice and curaçao, which the home bar
+# doesn't have, so it's two ingredients short of ready.
+mai_tai_from_book_rum:
+  recipe: mai_tai_from_book
+  ingredient: jamaican_rum
+  position: 0
+  amount: 2
+  unit: oz
+
+mai_tai_from_book_lime:
+  recipe: mai_tai_from_book
+  ingredient: lime_juice
+  position: 1
+  amount: 1
+  unit: oz
+
+mai_tai_from_book_curacao:
+  recipe: mai_tai_from_book
+  ingredient: curacao
+  position: 2
+  amount: 0.5
+  unit: oz
+
+pearl_diver_gin:
+  recipe: pearl_diver
+  ingredient: neighbors_gin
+  position: 0
+  amount: 1.5
+  unit: oz

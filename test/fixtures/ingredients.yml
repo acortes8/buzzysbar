@@ -19,3 +19,13 @@ neighbors_gin:
 mint:
   logbook: family
   name: Mint sprig
+
+lime_juice:
+  logbook: family
+  name: Lime juice
+  kind: juice
+
+curacao:
+  logbook: family
+  name: Orange curaçao
+  kind: liqueur

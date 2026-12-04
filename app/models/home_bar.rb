@@ -1,7 +1,6 @@
 # What a logbook's home bar can make. An ingredient is in stock when it's
 # always on hand (like lime juice) or has an open bottle that isn't past it.
-# Garnishes never count, and recipes from before ingredient lines are left
-# out, since we can't tell what they need.
+# Garnishes never count.
 class HomeBar
   # A recipe and the ingredients it needs that we don't have.
   Suggestion = Data.define(:recipe, :missing)
@@ -30,11 +29,6 @@ class HomeBar
       .map { |ingredient, suggestions| Purchase.new(ingredient:, recipes: suggestions.map(&:recipe)) }
       .sort_by { |purchase| [ -purchase.recipes.size, purchase.ingredient.name.downcase ] }
       .first(limit)
-  end
-
-  # How many recipes we can't judge yet, because they have no ingredient lines.
-  def recipes_without_lines_count
-    recipes.count { |recipe| recipe.recipe_ingredients.none? }
   end
 
   def in_stock?(ingredient)

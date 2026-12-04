@@ -69,9 +69,6 @@
 
   <fieldset class="mb-6" data-controller="ingredient-lines">
     <legend class="field-label">Ingredients</legend>
-    <% if local_assigns[:converting_ingredients] %>
-      <p class="flash-notice mb-3">These lines were filled in from the recipe's old ingredient text. Check them, then save.</p>
-    <% end %>
     <p class="hint mb-3">An amount like 1 1/2 or 0.75. Ingredients are shared with the home bar; a new name adds one. Garnishes are never required to make a drink.</p>
     <div data-ingredient-lines-target="list" class="space-y-3">
       <%= form.fields_for :recipe_ingredients do |line_form| %>

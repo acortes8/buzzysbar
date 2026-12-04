@@ -105,7 +105,7 @@ class TastingTest < ActiveSupport::TestCase
 
   test "can't use a recipe for another drink" do
     tasting = tastings(:mai_tai_at_tiki_night)
-    tasting.recipe = drinks(:saturn).recipes.create!(title: "Saturn", ingredient_section: "Gin", instruction_section: "Blend")
+    tasting.recipe = drinks(:saturn).recipes.create!(title: "Saturn", recipe_ingredients_attributes: [ { ingredient_name: "Gin" } ], instruction_section: "Blend")
     assert tasting.invalid?
     assert_includes tasting.errors[:recipe], "must be a recipe for this drink"
   end

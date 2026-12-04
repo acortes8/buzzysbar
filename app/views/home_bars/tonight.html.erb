@@ -51,11 +51,4 @@
       </ol>
     </section>
   <% end %>
-
-  <% if (count = @home_bar.recipes_without_lines_count).positive? %>
-    <p class="text-sm text-muted">
-      <%= count == 1 ? "1 recipe still has only old-style ingredients, so it isn't" : "#{count} recipes still have only old-style ingredients, so they aren't" %>
-      included. Editing a recipe fills in its lines.
-    </p>
-  <% end %>
 </div>

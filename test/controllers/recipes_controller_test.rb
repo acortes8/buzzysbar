@@ -53,7 +53,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
         post recipes_url, params: { recipe: {
           title: "Trader Vic's Mai Tai", drink_name: " mai  TAI ",
           featured_image: file_fixture_upload("mai_tai.jpg", "image/jpeg"),
-          ingredient_section: "Rum, lime, curaçao, orgeat", instruction_section: "Shake"
+          recipe_ingredients_attributes: [ { ingredient_name: "Rum" } ], instruction_section: "Shake"
         } }
       end
     end
@@ -66,7 +66,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
   test "should create recipe and a new drink" do
     assert_difference([ "Recipe.count", "Drink.count" ]) do
       post recipes_url, params: { recipe: {
-        title: "Jungle Bird", drink_name: "Jungle Bird", ingredient_section: "Rum, Campari", instruction_section: "Shake"
+        title: "Jungle Bird", drink_name: "Jungle Bird", recipe_ingredients_attributes: [ { ingredient_name: "Rum" } ], instruction_section: "Shake"
       } }
     end
 
@@ -75,7 +75,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
 
   test "should not create recipe without a drink" do
     assert_no_difference("Recipe.count") do
-      post recipes_url, params: { recipe: { title: "Mystery", drink_name: "", ingredient_section: "Rum", instruction_section: "Shake" } }
+      post recipes_url, params: { recipe: { title: "Mystery", drink_name: "", recipe_ingredients_attributes: [ { ingredient_name: "Rum" } ], instruction_section: "Shake" } }
     end
 
     assert_response :unprocessable_entity
@@ -84,7 +84,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
 
   test "should not add a drink when the recipe is invalid" do
     assert_no_difference("Drink.count") do
-      post recipes_url, params: { recipe: { title: "", drink_name: "Zombie", ingredient_section: "Rum", instruction_section: "Shake" } }
+      post recipes_url, params: { recipe: { title: "", drink_name: "Zombie", recipe_ingredients_attributes: [ { ingredient_name: "Rum" } ], instruction_section: "Shake" } }
     end
   end
 
@@ -133,7 +133,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_difference("Book.count") do
       post recipes_url, params: { recipe: {
         title: "Tiki Saturn", drink_name: "Saturn", source: "book", book_title: "Tiki: Modern Tropical Cocktails", page: "88",
-        ingredient_section: "Gin", instruction_section: "Blend"
+        recipe_ingredients_attributes: [ { ingredient_name: "Gin" } ], instruction_section: "Blend"
       } }
     end
 
@@ -184,7 +184,7 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
   test "should create a riff" do
     assert_difference("recipes(:mai_tai).riffs.count") do
       post recipes_url, params: { recipe: { title: "Dark Mai Tai", drink_name: "Mai Tai", based_on_id: recipes(:mai_tai).id,
-        ingredient_section: "Dark rum", instruction_section: "Shake" } }
+        recipe_ingredients_attributes: [ { ingredient_name: "Dark rum" } ], instruction_section: "Shake" } }
     end
     assert_redirected_to recipe_url(Recipe.find_by!(title: "Dark Mai Tai"))
   end
@@ -226,21 +226,8 @@ class RecipesControllerTest < ActionDispatch::IntegrationTest
     assert_select "p", "Garnish: Mint sprig"
   end
 
-  test "editing a recipe with old rich-text ingredients fills in lines to check" do
-    recipes(:mai_tai_from_book).update!(ingredient_section: "<ul><li>1 1/2 ounces white rum</li><li>3/4 ounce orange curaçao</li>" \
-      "<li>3/4 ounce lime juice, freshly squeezed</li><li>1/2 ounce orgeat</li><li>1/2 ounce dark rum</li><li>Garnish: lime wheel</li></ul>")
-
-    get edit_recipe_url(recipes(:mai_tai_from_book))
-    assert_select ".flash-notice", /filled in from the recipe's old ingredient text/
-    assert_select "input[name=?][value=?]", "recipe[recipe_ingredients_attributes][0][quantity]", "1 1/2"
-    assert_select "input[name=?][value=?]", "recipe[recipe_ingredients_attributes][0][ingredient_name]", "white rum"
-    assert_select "input[name=?][value=?]", "recipe[recipe_ingredients_attributes][2][note]", "freshly squeezed"
-    assert_select "input[type=checkbox][name=?][checked]", "recipe[recipe_ingredients_attributes][5][garnish]"
-  end
-
-  test "editing a recipe with lines shows them as they are" do
+  test "editing a recipe shows its lines" do
     get edit_recipe_url(@recipe)
-    assert_select ".flash-notice", count: 0
     assert_select "input[name=?][value=?]", "recipe[recipe_ingredients_attributes][1][quantity]", "1/2"
   end
 

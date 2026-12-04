@@ -36,7 +36,7 @@ class CocktailsControllerTest < ActionDispatch::IntegrationTest
 
   test "names a published original and published riffs" do
     riff = drinks(:mai_tai).recipes.create!(title: "Dark Mai Tai", based_on: recipes(:mai_tai), source: "ours", published: true,
-      ingredient_section: "Dark rum", instruction_section: "Shake")
+      recipe_ingredients_attributes: [ { ingredient_name: "Dark rum" } ], instruction_section: "Shake")
 
     get cocktail_url(riff)
     assert_select "a[href=?]", cocktail_path(recipes(:mai_tai)), text: "Mai Tai"
@@ -47,7 +47,7 @@ class CocktailsControllerTest < ActionDispatch::IntegrationTest
 
   test "doesn't name an original or riffs that aren't public" do
     drinks(:mai_tai).recipes.create!(title: "Uncle's Mai Tai", based_on: recipes(:mai_tai), source: "ours",
-      ingredient_section: "Rum", instruction_section: "Shake")
+      recipe_ingredients_attributes: [ { ingredient_name: "Rum" } ], instruction_section: "Shake")
 
     get cocktail_url(recipes(:mai_tai))
     assert_no_match "Smuggler's Cove Mai Tai", response.body
