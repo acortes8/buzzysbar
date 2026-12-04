@@ -36,14 +36,29 @@
             <%= nav_link_to "Drinks", drinks_path, class: "nav-link" %>
             <%= nav_link_to "Recipes", recipes_path, class: "nav-link" %>
             <%= nav_link_to "Home bar", home_bar_path, class: "nav-link" %>
-            <%= nav_link_to "Places", places_path, class: "nav-link" %>
-            <%= nav_link_to "People", people_path, class: "nav-link" %>
-            <%= nav_link_to "Stats", stats_path, class: "nav-link" %>
             <%= nav_link_to "Wishlist", wishlist_path, class: "nav-link" %>
+            <%# The rest, like the phone's More tab, so the header fits on one line. %>
+            <% more_paths = [ places_path, people_path, stats_path, rankings_path, bars_path, cocktails_path ] %>
+            <details id="more-menu" class="relative">
+              <%= tag.summary class: "nav-link flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden",
+                    aria: { current: ("page" if more_paths.any? { |path| request.path.start_with?(path) }) } do %>
+                More
+                <svg aria-hidden="true" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              <% end %>
+              <div class="absolute top-full left-0 z-20 mt-2 flex w-52 flex-col rounded-2xl border border-line bg-lagoon-800 p-2 shadow-xl shadow-black/40">
+                <%= nav_link_to "Places", places_path, class: "nav-link" %>
+                <%= nav_link_to "People", people_path, class: "nav-link" %>
+                <%= nav_link_to "Stats", stats_path, class: "nav-link" %>
+                <p class="eyebrow mt-2 px-3.5 pb-1 text-xs">Public pages</p>
+                <%= nav_link_to "Rankings", rankings_path, class: "nav-link" %>
+                <%= nav_link_to "Bars", bars_path, class: "nav-link" %>
+                <%= nav_link_to "Cocktails", cocktails_path, class: "nav-link" %>
+                <hr class="my-2 border-line">
+                <%= button_to "Log out", session_path, method: :delete, class: "nav-link w-full cursor-pointer text-left", form_class: "contents" %>
+              </div>
+            </details>
           </nav>
           <div class="hidden items-center gap-2 lg:flex">
-            <%= link_to "Public pages", rankings_path, class: "nav-link" %>
-            <%= button_to "Log out", session_path, method: :delete, class: "nav-link cursor-pointer" %>
             <%= link_to new_log_path, class: "button-primary" do %>
               <svg aria-hidden="true" class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
               Log a drink
