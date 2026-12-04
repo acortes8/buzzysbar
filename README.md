@@ -24,7 +24,7 @@ bin/dev        # Rails server plus the Tailwind watcher
 ```
 
 `docker-compose.yml` can also run the app with a Postgres container.
-`bin/rails db:seed` loads sample recipes (it clears existing ones first).
+`bin/rails db:seed` loads sample recipes and the demo logbook, and is safe to run again.
 
 ## Tests
 
