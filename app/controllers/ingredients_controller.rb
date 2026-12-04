@@ -29,6 +29,6 @@ class IngredientsController < ApplicationController
     end
 
     def ingredient_params
-      params.expect(ingredient: [ :name, :kind ])
+      params.expect(ingredient: [ :name, :kind, :keeps_for_days ])
     end
 end

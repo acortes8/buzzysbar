@@ -13,7 +13,13 @@
     <ul class="space-y-1">
       <% open_bottles.each do |bottle| %>
         <li id="<%= dom_id bottle %>" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <span><%= bottle.name || "Bottle" %></span>
+          <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <%= bottle.name || (bottle.made_on ? "Homemade" : "Bottle") %>
+            <% if bottle.made_on %>
+              <span class="text-sm text-muted">made <%= month_day(bottle.made_on) %><%= " · use by #{month_day(bottle.use_by)}" if bottle.use_by %></span>
+            <% end %>
+            <%= freshness_tag(bottle) %>
+          </span>
           <div class="actions">
             <%= button_to "Finished", bottle, method: :patch, params: { bottle: { finished_on: Date.current } }, class: "button-tertiary min-h-8 px-3 text-sm", aria: { label: "Finished #{bottle.display_name}" } %>
             <%= link_to "Edit", edit_bottle_path(bottle), class: "button-tertiary min-h-8 px-3 text-sm", aria: { label: "Edit #{bottle.display_name}" } %>

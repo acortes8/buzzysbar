@@ -49,4 +49,12 @@ class IngredientTest < ActiveSupport::TestCase
       assert_equal kind, Ingredient.guess_kind(name), name
     end
   end
+
+  test "keeps for a whole number of days, if at all" do
+    ingredient = ingredients(:orgeat)
+    ingredient.keeps_for_days = 0
+    assert ingredient.invalid?
+    ingredient.keeps_for_days = nil
+    assert ingredient.valid?
+  end
 end

@@ -11,6 +11,10 @@ class BottlesControllerTest < ActionDispatch::IntegrationTest
 
     get new_bottle_url(ingredient_id: ingredients(:orgeat))
     assert_select "input[name=?][value=?]", "bottle[ingredient_name]", "Orgeat"
+    assert_select "input[name=?][value=?]", "bottle[made_on]", Date.current.iso8601
+
+    get new_bottle_url(ingredient_id: ingredients(:jamaican_rum))
+    assert_select "input[name=?][value]", "bottle[made_on]", count: 0
   end
 
   test "should add a bottle of an existing ingredient" do
@@ -45,6 +49,11 @@ class BottlesControllerTest < ActionDispatch::IntegrationTest
   test "should get edit" do
     get edit_bottle_url(bottles(:appleton))
     assert_response :success
+  end
+
+  test "should record when something homemade was made" do
+    post bottles_url, params: { bottle: { ingredient_name: "Orgeat", name: "", made_on: Date.current - 2 } }
+    assert_equal Date.current - 2, Bottle.last.made_on
   end
 
   test "should mark a bottle finished" do

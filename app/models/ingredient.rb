@@ -11,6 +11,8 @@ class Ingredient < ApplicationRecord
   normalizes :name, with: ->(name) { name.squish }
 
   validates :name, presence: true, uniqueness: { scope: :logbook_id, case_sensitive: false }
+  # How long something homemade, like orgeat, stays good after it's made.
+  validates :keeps_for_days, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
 
   # Finds an ingredient by name, ignoring case and extra spaces, or builds a new one.
   # Call it on a logbook's ingredients: logbook.ingredients.find_or_initialize_by_name("orgeat").

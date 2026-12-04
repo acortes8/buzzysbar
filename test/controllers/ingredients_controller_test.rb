@@ -11,9 +11,9 @@ class IngredientsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update ingredient" do
-    patch ingredient_url(ingredients(:orgeat)), params: { ingredient: { name: "Orgeat (almond syrup)", kind: "syrup" } }
+    patch ingredient_url(ingredients(:orgeat)), params: { ingredient: { name: "Orgeat (almond syrup)", kind: "syrup", keeps_for_days: "10" } }
     assert_redirected_to home_bar_url
-    assert_equal "Orgeat (almond syrup)", ingredients(:orgeat).reload.name
+    assert_equal [ "Orgeat (almond syrup)", 10 ], ingredients(:orgeat).reload.values_at(:name, :keeps_for_days)
   end
 
   test "should destroy an ingredient without bottles" do
