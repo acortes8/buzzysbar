@@ -7,6 +7,32 @@ class PlaceTest < ActiveSupport::TestCase
     assert_includes place.errors[:name], "can't be blank"
   end
 
+  test "a bar can be pinned on the map" do
+    place = places(:bar)
+    place.update!(latitude: 41.8932, longitude: -87.6352)
+    assert place.located?
+    assert_includes Place.located, place
+  end
+
+  test "a location needs both coordinates, in range" do
+    place = places(:bar)
+    place.latitude = 41.9
+    assert place.invalid?
+    assert_includes place.errors[:base], "A location needs both a latitude and a longitude"
+
+    place.longitude = -200
+    assert place.invalid?
+    assert place.errors[:longitude].any?
+  end
+
+  test "a home never keeps a location" do
+    place = places(:bar)
+    place.update!(latitude: 41.9, longitude: -87.6)
+    place.update!(kind: "home", published: false)
+    assert_nil place.reload.latitude
+    assert_not place.located?
+  end
+
   test "defaults to a bar" do
     assert Place.new(name: "Somewhere").bar?
   end

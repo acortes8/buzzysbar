@@ -1,9 +1,14 @@
 class PlacesController < ApplicationController
   before_action :set_place, only: %i[ show edit update destroy ]
 
-  # GET /places or /places.json
+  # GET /places or /places.json. Bars with a location go on the map, and the
+  # passport stamps each bar we've been to, in the order we first went.
   def index
     @places = Current.logbook.places.includes(:occasions).order(:name)
+    bars = @places.select(&:bar?)
+    @mapped_bars = bars.select { |bar| bar.located? && (bar.occasions.any? || bar.want_to_try?) }
+    @passport = bars.select { |bar| bar.occasions.any? }.sort_by { |bar| [ bar.first_visit, bar.name ] }
+    @wanted_bars_count = bars.count(&:want_to_try?)
   end
 
   # GET /places/1 or /places/1.json
@@ -69,6 +74,6 @@ class PlacesController < ApplicationController
     # Only allow a list of trusted parameters through. Demo visitors are
     # anonymous, so they can't publish anything.
     def place_params
-      params.expect(place: demo? ? [ :name, :kind, :review, :want_to_try, :wishlist_note ] : [ :name, :kind, :review, :want_to_try, :wishlist_note, :published ])
+      params.expect(place: demo? ? [ :name, :kind, :review, :want_to_try, :wishlist_note, :latitude, :longitude ] : [ :name, :kind, :review, :want_to_try, :wishlist_note, :latitude, :longitude, :published ])
     end
 end

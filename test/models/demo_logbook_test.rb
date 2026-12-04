@@ -45,6 +45,12 @@ class DemoLogbookTest < ActiveSupport::TestCase
     assert_empty logbook.drinks.wanted.joins(:tastings)
   end
 
+  test "pins its bars on the map, but not the home" do
+    logbook = DemoLogbook.reset!
+    assert_equal DemoLogbook::LOCATIONS.keys.sort, logbook.places.located.pluck(:name).sort
+    assert_not logbook.places.home.located.exists?
+  end
+
   test "dates are counted back from today" do
     logbook = DemoLogbook.reset!
     assert_equal Date.current - 3, logbook.occasions.maximum(:occurred_on)

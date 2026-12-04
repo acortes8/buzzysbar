@@ -90,7 +90,7 @@
             <% bars.each do |stat| %>
               <li class="relative flex flex-wrap items-baseline justify-between gap-x-3 px-6 py-3 hover:bg-lagoon-700/50">
                 <%= link_to stat.place.name, stat.place, class: "font-bold text-cream after:absolute after:inset-0 hover:text-accent" %>
-                <span class="text-sm text-muted"><%= pluralize(stat.visits, "visit") %> · last <%= stat.last_visit.to_fs(:long) %></span>
+                <span class="text-sm text-muted"><%= pluralize(stat.visits, "visit") %> · last <%= stat.last_visit.to_fs(:long_ordinal) %></span>
               </li>
             <% end %>
           </ol>

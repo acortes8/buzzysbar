@@ -14,18 +14,34 @@ class Place < ApplicationRecord
   validates :name, presence: true
   # A home's name can identify someone, so only bars get public reviews.
   validates :published, absence: { message: "is only for bars" }, if: :home?
+  # Bars can be pinned on the map. A home's location is someone's address, so
+  # a home never keeps one, even if it was a bar before.
+  before_validation { self.latitude = self.longitude = nil if home? }
+  validates :latitude, numericality: { in: -90..90 }, allow_nil: true
+  validates :longitude, numericality: { in: -180..180 }, allow_nil: true
+  validate { errors.add(:base, "A location needs both a latitude and a longitude") if latitude.nil? != longitude.nil? }
 
   # Places are private until someone publishes one; published bars get a
   # public review page.
   scope :published, -> { where(published: true) }
   # On the wishlist; an occasion there takes it off (see Occasion).
   scope :wanted, -> { where(want_to_try: true) }
+  scope :located, -> { bar.where.not(latitude: nil).where.not(longitude: nil) }
 
   # Finds a place by name, ignoring case and extra spaces, or builds a new one.
   # Call it on a logbook's places: logbook.places.find_or_initialize_by_name("lava room").
   def self.find_or_initialize_by_name(name)
     name = normalize_value_for(:name, name)
     where("lower(name) = ?", name.downcase).first || new(name: name)
+  end
+
+  def located?
+    bar? && latitude.present? && longitude.present?
+  end
+
+  # Loads every occasion here, so call it on places that include them.
+  def first_visit
+    occasions.map(&:occurred_on).min
   end
 
   # Each drink we've had here, best average first. A drink's average is the
