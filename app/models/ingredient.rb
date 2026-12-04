@@ -5,7 +5,7 @@ class Ingredient < ApplicationRecord
   has_many :bottles, dependent: :restrict_with_error
   has_many :recipe_ingredients, dependent: :restrict_with_error
 
-  # Groups the home bar page; syrups will get freshness dates.
+  # Groups the home bar page.
   enum :kind, { spirit: "spirit", liqueur: "liqueur", syrup: "syrup", juice: "juice", bitters: "bitters", other: "other" }, validate: true
 
   normalizes :name, with: ->(name) { name.squish }

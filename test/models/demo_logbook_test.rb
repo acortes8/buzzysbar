@@ -24,6 +24,20 @@ class DemoLogbookTest < ActiveSupport::TestCase
     assert_equal DemoLogbook::RECIPES.size, logbook.recipes.count
   end
 
+  test "stocks a home bar that can make some recipes and suggests what to buy" do
+    logbook = DemoLogbook.reset!
+    home_bar = HomeBar.new(logbook)
+
+    assert_includes home_bar.makeable.map(&:title), "Daiquiri"
+    assert_equal [ "Campari", "cream of coconut" ], home_bar.buy_next.map { |purchase| purchase.ingredient.name }.sort
+    assert_equal %i[ fresh past_it use_soon ], logbook.ingredients.syrup.flat_map(&:bottles).map(&:freshness).uniq.sort
+    assert logbook.ingredients.find_by!(name: "lime juice").on_hand?
+    assert Bottle.finished.joins(:ingredient).where(ingredients: { logbook: logbook }).exists?
+
+    assert_equal logbook, DemoLogbook.reset!
+    assert_equal DemoLogbook::BOTTLES.size, Bottle.joins(:ingredient).where(ingredients: { logbook: logbook }).count
+  end
+
   test "dates are counted back from today" do
     logbook = DemoLogbook.reset!
     assert_equal Date.current - 3, logbook.occasions.maximum(:occurred_on)
