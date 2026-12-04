@@ -16,6 +16,7 @@ Rails.application.routes.draw do
   resource :home_bar, only: :show do
     get :tonight
   end
+  resource :stats, only: :show
   resources :bottles, only: %i[ new create edit update destroy ]
   resources :ingredients, only: %i[ edit update destroy ]
   resources :cocktails, only: %i[ index show ]

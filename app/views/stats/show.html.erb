@@ -1,0 +1,84 @@
+<% content_for :title, "Stats" %>
+
+<div class="space-y-8">
+  <h1 class="page-title">Stats</h1>
+
+  <% if @stats.tastings_count.zero? %>
+    <p class="card text-muted">Nothing logged yet. Stats appear once you've logged a drink.</p>
+  <% else %>
+    <dl id="totals" class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <% [ [ @stats.occasions_count, "occasion" ], [ @stats.tastings_count, "drink logged", "drinks logged" ],
+           [ @stats.drinks_tried_count, "different drink", "different drinks" ], [ @stats.bars_visited_count, "bar visited", "bars visited" ] ].each do |count, singular, plural| %>
+        <div class="card p-5">
+          <dd class="text-4xl font-bold"><%= count %></dd>
+          <dt class="mt-1 text-muted"><%= count == 1 ? singular : (plural || singular.pluralize) %></dt>
+        </div>
+      <% end %>
+    </dl>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <section id="most_logged" class="space-y-3">
+        <h2 class="section-title">Most logged</h2>
+        <ol class="card divide-y divide-line p-0">
+          <% @stats.most_logged_drinks.each do |stat| %>
+            <li class="relative flex items-baseline justify-between gap-3 px-6 py-3 hover:bg-lagoon-700/50">
+              <%= link_to stat.drink.name, stat.drink, class: "font-bold text-cream after:absolute after:inset-0 hover:text-accent" %>
+              <span class="text-sm text-muted"><%= pluralize(stat.tastings_count, "time") %></span>
+            </li>
+          <% end %>
+        </ol>
+      </section>
+
+      <section id="best_rated" class="space-y-3">
+        <h2 class="section-title">Best rated</h2>
+        <% if (best = @stats.best_rated_drinks).any? %>
+          <ol class="card divide-y divide-line p-0">
+            <% best.each do |stat| %>
+              <li class="relative flex items-baseline justify-between gap-3 px-6 py-3 hover:bg-lagoon-700/50">
+                <%= link_to stat.drink.name, stat.drink, class: "font-bold text-cream after:absolute after:inset-0 hover:text-accent" %>
+                <span><span class="score"><%= format_score(stat.average_score) %></span><span class="text-sm text-muted"> from <%= pluralize(stat.ratings_count, "rating") %></span></span>
+              </li>
+            <% end %>
+          </ol>
+        <% else %>
+          <p class="card text-muted">A drink shows here once it has <%= LogbookStats::MIN_RATINGS %> ratings.</p>
+        <% end %>
+      </section>
+
+      <section id="bars" class="space-y-3">
+        <h2 class="section-title">Bars we go to most</h2>
+        <% if (bars = @stats.most_visited_bars).any? %>
+          <ol class="card divide-y divide-line p-0">
+            <% bars.each do |stat| %>
+              <li class="relative flex flex-wrap items-baseline justify-between gap-x-3 px-6 py-3 hover:bg-lagoon-700/50">
+                <%= link_to stat.place.name, stat.place, class: "font-bold text-cream after:absolute after:inset-0 hover:text-accent" %>
+                <span class="text-sm text-muted"><%= pluralize(stat.visits, "visit") %> · last <%= stat.last_visit.to_fs(:long) %></span>
+              </li>
+            <% end %>
+          </ol>
+        <% else %>
+          <p class="card text-muted">No bar visits yet.</p>
+        <% end %>
+      </section>
+
+      <section id="people" class="space-y-3">
+        <h2 class="section-title">How everyone rates</h2>
+        <% if (people = @stats.people).any? %>
+          <ul class="card divide-y divide-line p-0">
+            <% people.each do |stat| %>
+              <li class="px-6 py-3">
+                <div class="flex items-baseline justify-between gap-3">
+                  <%= link_to stat.person.name, stat.person, class: "font-bold text-cream hover:text-accent" %>
+                  <span><span class="text-sm text-muted">average </span><span class="score"><%= format_score(stat.average_score) %></span><span class="text-sm text-muted"> from <%= pluralize(stat.ratings_count, "rating") %></span></span>
+                </div>
+                <p class="text-sm text-muted">Favorite: <%= link_to stat.favorite_drink.name, stat.favorite_drink, class: "underline hover:text-cream" %></p>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="card text-muted">No ratings yet.</p>
+        <% end %>
+      </section>
+    </div>
+  <% end %>
+</div>
