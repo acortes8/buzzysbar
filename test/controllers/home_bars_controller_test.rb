@@ -37,8 +37,27 @@ class HomeBarsControllerTest < ActionDispatch::IntegrationTest
 
   test "lists ingredients only recipes use separately" do
     get home_bar_url
-    assert_select "##{dom_id(ingredients(:mint))}", count: 0
+    assert_select "section:not(#other_ingredients) ##{dom_id(ingredients(:mint))}", count: 0
     assert_select "#other_ingredients a[href=?]", edit_ingredient_path(ingredients(:mint)), text: "Mint sprig"
+  end
+
+  test "marks an ingredient always on hand from the home bar" do
+    get home_bar_url
+    assert_select "#other_ingredients form[action=?]", ingredient_path(ingredients(:mint))
+  end
+
+  test "shows what we can make, what's missing one thing, and what to buy" do
+    get tonight_home_bar_url
+    assert_response :success
+    assert_select "#makeable a[href=?]", recipe_path(recipes(:mai_tai))
+    assert_select "#missing_one", count: 0
+    assert_match "1 recipe still has only old-style ingredients", response.body
+
+    bottles(:orgeat).update!(finished_on: Date.current)
+    get tonight_home_bar_url
+    assert_select "#makeable a", count: 0
+    assert_select "#missing_one li", text: /Mai Tai.*needs Orgeat/m
+    assert_select "#buy_next li", text: /Orgeat.*makes 1 more recipe: Mai Tai/m
   end
 
   test "requires login" do

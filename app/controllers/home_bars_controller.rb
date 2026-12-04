@@ -5,4 +5,10 @@ class HomeBarsController < ApplicationController
   def show
     @ingredients, @other_ingredients = Current.logbook.ingredients.includes(:bottles).order(:name).partition { |ingredient| ingredient.bottles.any? }
   end
+
+  # GET /home_bar/tonight: what we can make, what's one ingredient away, and
+  # what to buy next.
+  def tonight
+    @home_bar = HomeBar.new(Current.logbook)
+  end
 end

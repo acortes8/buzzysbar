@@ -8,7 +8,7 @@ class IngredientsController < ApplicationController
   # PATCH/PUT /ingredients/1
   def update
     if @ingredient.update(ingredient_params)
-      redirect_to home_bar_path, notice: "#{@ingredient.name} was updated.", status: :see_other
+      redirect_to home_bar_path(anchor: helpers.dom_id(@ingredient)), notice: "#{@ingredient.name} was updated.", status: :see_other
     else
       render :edit, status: :unprocessable_entity
     end
@@ -29,6 +29,6 @@ class IngredientsController < ApplicationController
     end
 
     def ingredient_params
-      params.expect(ingredient: [ :name, :kind, :keeps_for_days ])
+      params.expect(ingredient: [ :name, :kind, :keeps_for_days, :on_hand ])
     end
 end
