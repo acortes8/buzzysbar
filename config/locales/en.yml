@@ -31,8 +31,15 @@ en:
   hello: "Hello world"
   activerecord:
     attributes:
+      ingredient:
+        recipe_ingredients: "recipes"
       person:
         attendances: "occasions"
+      recipe:
+        recipe_ingredients: "Ingredients"
+      recipe/recipe_ingredients:
+        ingredient: "Ingredient"
+        quantity: "Amount"
       photo:
         image: "Photo"
     errors:
@@ -44,6 +51,10 @@ en:
         recipe:
           attributes:
             drink:
+              required: "can't be blank"
+        recipe_ingredient:
+          attributes:
+            ingredient:
               required: "can't be blank"
       messages:
         restrict_dependent_destroy:

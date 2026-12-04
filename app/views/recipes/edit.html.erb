@@ -4,6 +4,6 @@
   <%= link_to "← Back to the recipe", @recipe, class: "text-sm text-muted hover:text-cream" %>
   <h1 class="page-title">Editing recipe</h1>
   <div class="card">
-    <%= render "form", recipe: @recipe %>
+    <%= render "form", recipe: @recipe, converting_ingredients: @converting_ingredients %>
   </div>
 </div>

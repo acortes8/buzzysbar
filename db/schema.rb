@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -157,6 +157,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_000000) do
     t.index ["tasting_id"], name: "index_ratings_on_tasting_id"
   end
 
+  create_table "recipe_ingredients", force: :cascade do |t|
+    t.bigint "recipe_id", null: false
+    t.bigint "ingredient_id", null: false
+    t.integer "position", default: 0, null: false
+    t.decimal "amount", precision: 6, scale: 3
+    t.string "unit"
+    t.string "note"
+    t.boolean "garnish", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["ingredient_id"], name: "index_recipe_ingredients_on_ingredient_id"
+    t.index ["recipe_id"], name: "index_recipe_ingredients_on_recipe_id"
+  end
+
   create_table "recipes", force: :cascade do |t|
     t.string "title", null: false
     t.datetime "created_at", null: false
@@ -222,6 +236,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_000000) do
   add_foreign_key "places", "logbooks"
   add_foreign_key "ratings", "people"
   add_foreign_key "ratings", "tastings"
+  add_foreign_key "recipe_ingredients", "ingredients"
+  add_foreign_key "recipe_ingredients", "recipes"
   add_foreign_key "recipes", "books"
   add_foreign_key "recipes", "drinks"
   add_foreign_key "recipes", "recipes", column: "based_on_id"

@@ -33,4 +33,20 @@ class IngredientTest < ActiveSupport::TestCase
     assert_not ingredients(:orgeat).destroy
     assert_includes ingredients(:orgeat).errors[:base], "Can't be deleted while it has bottles"
   end
+
+  test "can't be deleted while a recipe uses it" do
+    ingredient = ingredients(:mint)
+    assert_not ingredient.destroy
+    assert_includes ingredient.errors[:base], "Can't be deleted while it has recipes"
+  end
+
+  test "guesses a kind from the name" do
+    {
+      "Aged Jamaican rum" => "spirit", "Orange curaçao" => "liqueur", "Allspice dram" => "liqueur",
+      "Demerara syrup" => "syrup", "orgeat" => "syrup", "Lime juice" => "juice", "Passion fruit puree" => "juice",
+      "Angostura bitters" => "bitters", "Mint sprig" => "other"
+    }.each do |name, kind|
+      assert_equal kind, Ingredient.guess_kind(name), name
+    end
+  end
 end

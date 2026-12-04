@@ -12,10 +12,14 @@
 # by its drink and title, then updated.
 family = Logbook.find_or_create_by!(name: "Family")
 
-def seed_recipe(logbook, drink_name:, image:, **attributes)
+def seed_recipe(logbook, drink_name:, image:, ingredients:, **attributes)
   drink = logbook.drinks.find_or_initialize_by_name(drink_name).tap(&:save!)
   recipe = drink.recipes.find_or_initialize_by(title: attributes[:title])
   recipe.assign_attributes(attributes)
+  # Lines like "2 ounces dark rum", added only once.
+  if recipe.recipe_ingredients.none?
+    recipe.recipe_ingredients_attributes = ingredients.map { |line| RecipeIngredient.parse(line) }
+  end
   unless recipe.featured_image.attached?
     recipe.featured_image.attach(io: File.open("app/assets/images/#{image}"), filename: image, content_type: "image/png")
   end
@@ -24,16 +28,15 @@ end
 
 seed_recipe(family, drink_name: "Saturn", image: "saturn.png",
  title: 'Saturn',
- ingredient_section:
-  '<ul>
-    <li>1 1/4 ounces gin</li>
-    <li>1/2 ounce lemon juice, freshly squeezed</li>
-    <li>1/2 ounce passion fruit syrup*</li>
-    <li>1/4 ounce falernum</li>
-    <li>1/4 ounce orgeat</li>
-    <li>Garnish: edible flower</li>
-    <li>Garnish: orange twist</li>
-  </ul>',
+ ingredients: [
+   "1 1/4 ounces gin",
+   "1/2 ounce lemon juice, freshly squeezed",
+   "1/2 ounce passion fruit syrup*",
+   "1/4 ounce falernum",
+   "1/4 ounce orgeat",
+   "Garnish: edible flower",
+   "Garnish: orange twist"
+ ],
  instruction_section:
   '<ol>
     <li>Add the gin, lemon juice, passion fruit syrup, falernum and orgeat to a
@@ -52,18 +55,17 @@ seed_recipe(family, drink_name: "Saturn", image: "saturn.png",
 
 seed_recipe(family, drink_name: "Hurricane", image: "hurricane.png",
  title: 'Hurricane',
- ingredient_section:
-  '<ul>
-    <li>2 ounces light rum</li>
-    <li>2 ounces dark rum</li>
-    <li>1 ounce lime juice, freshly squeezed</li>
-    <li>1 ounce orange juice, freshly squeezed</li>
-    <li>1/2 ounce passion fruit puree</li>
-    <li>1/2 ounce simple syrup</li>
-    <li>1 teaspoon grenadine</li>
-    <li>Garnish: orange half-wheel</li>
-    <li>Garnish: preserved cherry</li>
-  </ul>',
+ ingredients: [
+   "2 ounces light rum",
+   "2 ounces dark rum",
+   "1 ounce lime juice, freshly squeezed",
+   "1 ounce orange juice, freshly squeezed",
+   "1/2 ounce passion fruit puree",
+   "1/2 ounce simple syrup",
+   "1 teaspoon grenadine",
+   "Garnish: orange half-wheel",
+   "Garnish: preserved cherry"
+ ],
  instruction_section:
   '<ol>
     <li>Add the light and dark rums, lime and orange juices, passion fruit
@@ -81,14 +83,13 @@ seed_recipe(family, drink_name: "Hurricane", image: "hurricane.png",
 seed_recipe(family, drink_name: "Hurricane", image: "smugglers_cove_hurricane.png",
   source: "book", book: family.books.find_or_initialize_by_title("Smuggler's Cove").tap(&:save!),
   title: "Smuggler's Cove Hurricane",
-  ingredient_section:
-    '<ul>
-      <li>4 ounces black blended or black pot-still rum</li>
-      <li>2 ounces lemon juice, freshly squeezed</li>
-      <li>2 ounces passion fruit syrup</li>
-      <li>Garnish: lemon wheel</li>
-      <li>Garnish: cocktail umbrella</li>
-    </ul>',
+  ingredients: [
+    "4 ounces black blended or black pot-still rum",
+    "2 ounces lemon juice, freshly squeezed",
+    "2 ounces passion fruit syrup",
+    "Garnish: lemon wheel",
+    "Garnish: cocktail umbrella"
+  ],
   instruction_section:
     '<ol>
       <li>Add all the ingredients into a shaker with 12 oz of crushed ice and

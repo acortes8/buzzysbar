@@ -12,6 +12,8 @@ class Recipe < ApplicationRecord
   # Tastings made with this recipe. Deleting the recipe keeps the tastings.
   has_many :tastings, dependent: :nullify
   has_one :logbook, through: :drink
+  has_many :recipe_ingredients, -> { order(:position) }, dependent: :destroy, inverse_of: :recipe
+  accepts_nested_attributes_for :recipe_ingredients, allow_destroy: true, reject_if: :blank_ingredient_line?
 
   delegate :logbook_id, to: :drink, allow_nil: true
 
@@ -31,10 +33,12 @@ class Recipe < ApplicationRecord
 
   normalizes :credit, with: ->(credit) { credit.squish.presence }
 
-  before_validation :clear_unused_source_details
+  before_validation :clear_unused_source_details, :find_or_build_ingredients, :number_ingredient_lines
 
   validates :title, presence: true, uniqueness: { scope: :drink_id }
-  validates :ingredient_section, :instruction_section, presence: true
+  validates :instruction_section, presence: true
+  # Recipes from before ingredient lines have rich-text ingredients instead.
+  validate { errors.add(:recipe_ingredients, :blank) if ingredient_lines.none? && ingredient_section.blank? }
   validates :book, presence: true, same_logbook: true, if: :source_book?
   validates :page, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :credit, presence: true, if: -> { source_bartender? || source_bar? }
@@ -61,6 +65,20 @@ class Recipe < ApplicationRecord
     book&.title
   end
 
+  # The lines that will be kept when the recipe is saved.
+  def ingredient_lines
+    recipe_ingredients.reject(&:marked_for_destruction?)
+  end
+
+  # Before ingredient lines, ingredients were rich text. Reads each item of
+  # that text into an unsaved line, for the edit form to fill in. Goes away
+  # with ingredient_section.
+  def build_ingredient_lines_from_section
+    ingredient_section.to_plain_text.lines.map { |line| line.sub(/\A\s*(•|\d+\.)\s*/, "").strip }.compact_blank.each do |line|
+      recipe_ingredients.build(RecipeIngredient.parse(line))
+    end
+  end
+
   def publishable?
     source.present? && !source_book?
   end
@@ -75,6 +93,29 @@ class Recipe < ApplicationRecord
         original = original.based_on
       end
       false
+    end
+
+    # A new line left empty on the form is ignored.
+    def blank_ingredient_line?(attributes)
+      attributes["id"].blank? && attributes.values_at("quantity", "unit", "ingredient_name", "note").all?(&:blank?)
+    end
+
+    # Lines name their ingredient. Find each one in the recipe's logbook, or
+    # build it there with a guessed kind, once per name.
+    def find_or_build_ingredients
+      return unless (logbook = drink&.logbook)
+
+      ingredients = {}
+      recipe_ingredients.select(&:ingredient_name_given?).each do |line|
+        name = Ingredient.normalize_value_for(:name, line.ingredient_name.to_s)
+        line.ingredient = (ingredients[name.downcase] ||= logbook.ingredients.find_or_initialize_by_name(name).tap do |ingredient|
+          ingredient.kind = Ingredient.guess_kind(name) if ingredient.new_record?
+        end if name.present?)
+      end
+    end
+
+    def number_ingredient_lines
+      ingredient_lines.each.with_index { |line, position| line.position = position }
     end
 
     def clear_unused_source_details
