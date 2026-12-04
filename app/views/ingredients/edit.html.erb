@@ -37,6 +37,12 @@
         <%= form.select :kind, ingredient_kind_options, {}, class: input_class(@ingredient, :kind) %>
       </div>
 
+      <div class="mb-6">
+        <%= form.label :keeps_for_days, "Keeps for (days, for something homemade)", class: "field-label" %>
+        <%= form.number_field :keeps_for_days, min: 1, class: input_class(@ingredient, :keeps_for_days, "max-w-32") %>
+        <p class="hint">For example, about 14 for orgeat, 30 for rich simple syrup. Blank if it doesn't go off.</p>
+      </div>
+
       <div class="actions">
         <%= form.submit class: "button-primary" %>
       </div>

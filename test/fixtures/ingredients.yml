@@ -9,6 +9,7 @@ orgeat:
   logbook: family
   name: Orgeat
   kind: syrup
+  keeps_for_days: 14
 
 neighbors_gin:
   logbook: neighbors

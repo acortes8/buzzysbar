@@ -26,4 +26,34 @@ class BottleTest < ActiveSupport::TestCase
     assert_not_includes Bottle.open, bottles(:finished_appleton)
     assert_equal [ bottles(:finished_appleton) ], Bottle.finished.to_a
   end
+
+  test "something homemade is fresh, then use soon in the last quarter of its life, then past it" do
+    bottle = bottles(:orgeat)
+    assert_equal bottle.made_on + 14, bottle.use_by
+    assert_equal :fresh, bottle.freshness
+
+    bottle.made_on = Date.current - 11
+    assert_equal :use_soon, bottle.freshness
+    bottle.made_on = Date.current - 14
+    assert_equal :use_soon, bottle.freshness
+    bottle.made_on = Date.current - 15
+    assert_equal :past_it, bottle.freshness
+    assert bottle.past_it?
+  end
+
+  test "freshness is unknown without a made-on date or how long it keeps" do
+    assert_nil bottles(:appleton).freshness
+
+    bottle = bottles(:orgeat)
+    bottle.ingredient.keeps_for_days = nil
+    assert_nil bottle.use_by
+    assert_nil bottle.freshness
+  end
+
+  test "can't be made in the future" do
+    bottle = bottles(:orgeat)
+    bottle.made_on = Date.current.tomorrow
+    assert_not bottle.valid?
+    assert_includes bottle.errors[:made_on], "can't be in the future"
+  end
 end

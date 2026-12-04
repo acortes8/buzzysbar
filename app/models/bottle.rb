@@ -1,5 +1,6 @@
-# A bottle in the home bar, like "Appleton Estate 12" of aged Jamaican rum.
-# Finished bottles are kept, so we can see what we've gone through.
+# A bottle in the home bar, like "Appleton Estate 12" of aged Jamaican rum,
+# or a homemade batch of orgeat with the date we made it. Finished bottles are
+# kept, so we can see what we've gone through.
 class Bottle < ApplicationRecord
   belongs_to :ingredient
   has_one :logbook, through: :ingredient
@@ -8,7 +9,7 @@ class Bottle < ApplicationRecord
 
   normalizes :name, with: ->(name) { name.squish.presence }
 
-  validates :finished_on, comparison: { less_than_or_equal_to: -> { Date.current }, message: "can't be in the future" }, allow_nil: true
+  validates :finished_on, :made_on, comparison: { less_than_or_equal_to: -> { Date.current }, message: "can't be in the future" }, allow_nil: true
 
   scope :open, -> { where(finished_on: nil) }
   scope :finished, -> { where.not(finished_on: nil) }
@@ -30,5 +31,27 @@ class Bottle < ApplicationRecord
 
   def finished?
     finished_on.present?
+  end
+
+  # The last good day of something homemade, if its ingredient says how long
+  # it keeps.
+  def use_by
+    made_on + ingredient.keeps_for_days if made_on && ingredient.keeps_for_days
+  end
+
+  # :fresh, :use_soon in the last quarter of its life, or :past_it; nil when
+  # we can't tell.
+  def freshness
+    return unless use_by
+
+    days_left = (use_by - Date.current).to_i
+    if days_left.negative? then :past_it
+    elsif days_left <= ingredient.keeps_for_days / 4 then :use_soon
+    else :fresh
+    end
+  end
+
+  def past_it?
+    freshness == :past_it
   end
 end

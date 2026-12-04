@@ -34,6 +34,12 @@
     <%= form.text_field :name, placeholder: "e.g. Appleton Estate 12", class: input_class(bottle, :name) %>
   </div>
 
+  <div class="mb-6">
+    <%= form.label :made_on, "Made on (for something homemade)", class: "field-label" %>
+    <%= form.date_field :made_on, max: Date.current, class: input_class(bottle, :made_on) %>
+    <p class="hint">With how long the ingredient keeps, this shows when it's past it.</p>
+  </div>
+
   <% if bottle.persisted? %>
     <div class="mb-6">
       <%= form.label :finished_on, "Finished on (blank if it's still open)", class: "field-label" %>

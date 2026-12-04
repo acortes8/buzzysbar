@@ -11,6 +11,7 @@ finished_appleton:
 
 orgeat:
   ingredient: orgeat
+  made_on: <%= 3.days.ago.to_date %>
 
 neighbors_gin:
   ingredient: neighbors_gin

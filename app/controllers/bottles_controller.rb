@@ -1,9 +1,11 @@
 class BottlesController < ApplicationController
   before_action :set_bottle, only: %i[ edit update destroy ]
 
-  # GET /bottles/new, optionally for an ingredient we already have.
+  # GET /bottles/new, optionally for an ingredient we already have. A new
+  # bottle of a syrup is most likely a batch we just made.
   def new
     @bottle = Bottle.new(ingredient: Current.logbook.ingredients.find_by(id: params[:ingredient_id]))
+    @bottle.made_on = Date.current if @bottle.ingredient&.syrup?
   end
 
   # GET /bottles/1/edit
@@ -45,7 +47,7 @@ class BottlesController < ApplicationController
     # id can't reach another logbook's records. The kind only applies to a new
     # ingredient; an existing one keeps its own.
     def bottle_params
-      permitted = params.expect(bottle: [ :name, :ingredient_name, :ingredient_kind, :finished_on ])
+      permitted = params.expect(bottle: [ :name, :ingredient_name, :ingredient_kind, :made_on, :finished_on ])
       ingredient_kind = permitted.delete(:ingredient_kind)
       if permitted.key?(:ingredient_name)
         ingredient_name = permitted.delete(:ingredient_name)

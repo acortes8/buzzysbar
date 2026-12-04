@@ -19,6 +19,16 @@ class HomeBarsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "shows how fresh homemade bottles are" do
+    get home_bar_url
+    assert_select "##{dom_id(bottles(:orgeat))}", text: /Homemade/
+    assert_select "##{dom_id(bottles(:orgeat))} .tag", "Fresh"
+
+    bottles(:orgeat).update!(made_on: Date.current - 20)
+    get home_bar_url
+    assert_select "##{dom_id(bottles(:orgeat))} .tag", "Past it"
+  end
+
   test "says when an ingredient has no open bottles" do
     bottles(:orgeat).update!(finished_on: Date.current)
     get home_bar_url
