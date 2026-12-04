@@ -18,13 +18,8 @@ class RecipesController < ApplicationController
     4.times { @recipe.recipe_ingredients.build }
   end
 
-  # GET /recipes/1/edit. A recipe from before ingredient lines gets them
-  # filled in from its old ingredient text, to check and save.
+  # GET /recipes/1/edit
   def edit
-    if @recipe.recipe_ingredients.none? && @recipe.ingredient_section.present?
-      @recipe.build_ingredient_lines_from_section
-      @converting_ingredients = true
-    end
   end
 
   # POST /recipes or /recipes.json
@@ -77,7 +72,7 @@ class RecipesController < ApplicationController
     # logbook, so an id can't reach another logbook's records; the original of a riff is checked by the
     # model's same-logbook validation. Demo visitors can't upload photos or publish.
     def recipe_params
-      permitted = params.expect(recipe: [ :title, :drink_name, :featured_image, :ingredient_section, :instruction_section,
+      permitted = params.expect(recipe: [ :title, :drink_name, :featured_image, :instruction_section,
         :description, :source, :book_title, :page, :credit, :based_on_id, :published,
         recipe_ingredients_attributes: [ [ :id, :quantity, :unit, :ingredient_name, :note, :garnish, :_destroy ] ] ])
       permitted = permitted.except(:featured_image, :published) if demo?

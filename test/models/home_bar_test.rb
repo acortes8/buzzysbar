@@ -28,7 +28,7 @@ class HomeBarTest < ActiveSupport::TestCase
 
   test "suggests what to buy to make the most recipes" do
     bottles(:appleton).destroy!
-    lime = logbooks(:family).ingredients.create!(name: "Lime juice", kind: "juice")
+    lime = ingredients(:lime_juice)
     daiquiri = drinks(:saturn).recipes.create!(title: "Rum Sour", instruction_section: "Shake",
       recipe_ingredients_attributes: [ { quantity: "2", unit: "oz", ingredient_name: "Aged Jamaican rum" }, { quantity: "1", unit: "oz", ingredient_name: "Lime juice" } ])
     home_bar = HomeBar.new(logbooks(:family))
@@ -43,10 +43,5 @@ class HomeBarTest < ActiveSupport::TestCase
     lime.update!(on_hand: true)
     purchase = HomeBar.new(logbooks(:family)).buy_next.first
     assert_equal [ recipes(:mai_tai), daiquiri ], purchase.recipes
-  end
-
-  test "leaves out recipes from before ingredient lines" do
-    assert_equal 1, @home_bar.recipes_without_lines_count
-    assert_not_includes @home_bar.makeable, recipes(:mai_tai_from_book)
   end
 end

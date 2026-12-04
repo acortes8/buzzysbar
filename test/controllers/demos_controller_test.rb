@@ -50,7 +50,7 @@ class DemosControllerTest < ActionDispatch::IntegrationTest
     post demo_url
 
     post recipes_url, params: { recipe: {
-      title: "Zombie", drink_name: "Zombie", ingredient_section: "Rums", instruction_section: "Shake",
+      title: "Zombie", drink_name: "Zombie", recipe_ingredients_attributes: [ { ingredient_name: "Rums" } ], instruction_section: "Shake",
       featured_image: fixture_file_upload("mai_tai.jpg", "image/jpeg")
     } }
 
@@ -63,7 +63,7 @@ class DemosControllerTest < ActionDispatch::IntegrationTest
     post demo_url
 
     post recipes_url, params: { recipe: {
-      title: "Zombie", drink_name: "Zombie", source: "ours", published: "1", ingredient_section: "Rums", instruction_section: "Shake"
+      title: "Zombie", drink_name: "Zombie", source: "ours", published: "1", recipe_ingredients_attributes: [ { ingredient_name: "Rums" } ], instruction_section: "Shake"
     } }
     assert_not Recipe.last.published?
 

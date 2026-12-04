@@ -143,7 +143,7 @@ class LogbookIsolationTest < ActionDispatch::IntegrationTest
   end
 
   test "a recipe's drink name only finds drinks in this logbook" do
-    post recipes_url, params: { recipe: { title: "Pearl Diver", drink_name: "Mai Tai", ingredient_section: "Rum", instruction_section: "Shake" } }
+    post recipes_url, params: { recipe: { title: "Pearl Diver", drink_name: "Mai Tai", recipe_ingredients_attributes: [ { ingredient_name: "Rum" } ], instruction_section: "Shake" } }
     assert_equal drinks(:mai_tai), Recipe.last.drink
   end
 
@@ -165,7 +165,7 @@ class LogbookIsolationTest < ActionDispatch::IntegrationTest
   test "a riff can't be based on another logbook's recipe" do
     assert_no_difference("Recipe.count") do
       post recipes_url, params: { recipe: { title: "Pearl Diver", drink_name: "Mai Tai", based_on_id: recipes(:pearl_diver).id,
-        ingredient_section: "Rum", instruction_section: "Shake" } }
+        recipe_ingredients_attributes: [ { ingredient_name: "Rum" } ], instruction_section: "Shake" } }
     end
     assert_response :unprocessable_entity
 
@@ -175,7 +175,7 @@ class LogbookIsolationTest < ActionDispatch::IntegrationTest
 
   test "a recipe's book title only finds books in this logbook" do
     post recipes_url, params: { recipe: {
-      title: "Zombie", drink_name: "Zombie", source: "book", book_title: "Beachbum Berry Remixed", ingredient_section: "Rums", instruction_section: "Shake"
+      title: "Zombie", drink_name: "Zombie", source: "book", book_title: "Beachbum Berry Remixed", recipe_ingredients_attributes: [ { ingredient_name: "Rums" } ], instruction_section: "Shake"
     } }
     assert_equal logbooks(:family), Recipe.last.book.logbook
   end

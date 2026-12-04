@@ -3,19 +3,14 @@
   <div class="grid gap-6 md:grid-cols-2">
     <section class="card">
       <h2 class="eyebrow mb-3">Ingredients</h2>
-      <% if recipe.recipe_ingredients.any? %>
-        <% lines, garnishes = recipe.recipe_ingredients.partition { |line| !line.garnish? } %>
-        <ul class="space-y-2 text-lg">
-          <% lines.each do |line| %>
-            <li><% if line.measure %><span class="font-semibold text-gold"><%= line.measure %></span> <% end %><%= line.description %></li>
-          <% end %>
-        </ul>
-        <% if garnishes.any? %>
-          <p class="mt-4 text-muted"><span class="font-semibold text-cream">Garnish:</span> <%= garnishes.map(&:to_s).to_sentence %></p>
+      <% lines, garnishes = recipe.recipe_ingredients.partition { |line| !line.garnish? } %>
+      <ul class="space-y-2 text-lg">
+        <% lines.each do |line| %>
+          <li><% if line.measure %><span class="font-semibold text-gold"><%= line.measure %></span> <% end %><%= line.description %></li>
         <% end %>
-      <% else %>
-        <%# Recipes from before ingredient lines. %>
-        <div class="prose prose-invert max-w-none text-cream"><%= recipe.ingredient_section %></div>
+      </ul>
+      <% if garnishes.any? %>
+        <p class="mt-4 text-muted"><span class="font-semibold text-cream">Garnish:</span> <%= garnishes.map(&:to_s).to_sentence %></p>
       <% end %>
     </section>
     <section class="card">

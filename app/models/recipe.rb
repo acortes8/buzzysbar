@@ -27,7 +27,6 @@ class Recipe < ApplicationRecord
   has_one_attached :featured_image do |attachable|
     photo_variants(attachable)
   end
-  has_rich_text :ingredient_section
   has_rich_text :instruction_section
   has_rich_text :description
 
@@ -37,8 +36,7 @@ class Recipe < ApplicationRecord
 
   validates :title, presence: true, uniqueness: { scope: :drink_id }
   validates :instruction_section, presence: true
-  # Recipes from before ingredient lines have rich-text ingredients instead.
-  validate { errors.add(:recipe_ingredients, :blank) if ingredient_lines.none? && ingredient_section.blank? }
+  validate { errors.add(:recipe_ingredients, :blank) if ingredient_lines.none? }
   validates :book, presence: true, same_logbook: true, if: :source_book?
   validates :page, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :credit, presence: true, if: -> { source_bartender? || source_bar? }
@@ -68,15 +66,6 @@ class Recipe < ApplicationRecord
   # The lines that will be kept when the recipe is saved.
   def ingredient_lines
     recipe_ingredients.reject(&:marked_for_destruction?)
-  end
-
-  # Before ingredient lines, ingredients were rich text. Reads each item of
-  # that text into an unsaved line, for the edit form to fill in. Goes away
-  # with ingredient_section.
-  def build_ingredient_lines_from_section
-    ingredient_section.to_plain_text.lines.map { |line| line.sub(/\A\s*(•|\d+\.)\s*/, "").strip }.compact_blank.each do |line|
-      recipe_ingredients.build(RecipeIngredient.parse(line))
-    end
   end
 
   def publishable?

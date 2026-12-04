@@ -13,7 +13,7 @@ class RecipeTest < ActiveSupport::TestCase
   end
 
   test "a photo and description are optional" do
-    recipe = drinks(:saturn).recipes.new(title: "Saturn", ingredient_section: "Gin", instruction_section: "Blend")
+    recipe = drinks(:saturn).recipes.new(title: "Saturn", recipe_ingredients_attributes: [ { ingredient_name: "Gin" } ], instruction_section: "Blend")
     assert recipe.valid?
   end
 
@@ -22,7 +22,7 @@ class RecipeTest < ActiveSupport::TestCase
     assert recipe.invalid?
     assert_equal [ I18n.translate("errors.messages.taken") ], recipe.errors[:title]
 
-    assert drinks(:saturn).recipes.new(title: recipes(:mai_tai).title, ingredient_section: "Rum", instruction_section: "Shake").valid?
+    assert drinks(:saturn).recipes.new(title: recipes(:mai_tai).title, recipe_ingredients_attributes: [ { ingredient_name: "Rum" } ], instruction_section: "Shake").valid?
   end
 
   test "belongs to its drink's logbook" do
@@ -163,20 +163,9 @@ class RecipeTest < ActiveSupport::TestCase
 
   test "removing every line leaves a recipe without ingredients" do
     recipe = recipes(:mai_tai)
-    recipe.ingredient_section = nil
     recipe.recipe_ingredients_attributes = recipe.recipe_ingredients.map { |line| { id: line.id, _destroy: "1" } }
     assert recipe.invalid?
     assert_includes recipe.errors[:recipe_ingredients], "can't be blank"
-  end
-
-  test "builds unsaved lines from the old rich-text ingredients" do
-    recipe = recipes(:mai_tai_from_book)
-    recipe.update!(ingredient_section: "<ul><li>2 ounces aged rum</li><li>1/2 ounce orgeat, homemade</li><li>Garnish: mint sprig</li></ul>")
-    recipe.build_ingredient_lines_from_section
-
-    assert_equal [ "2 oz aged rum", "1/2 oz orgeat, homemade", "mint sprig" ], recipe.recipe_ingredients.map(&:to_s)
-    assert_equal [ false, false, true ], recipe.recipe_ingredients.map(&:garnish?)
-    assert recipe.recipe_ingredients.all?(&:new_record?)
   end
 
   test "deleting a recipe deletes its lines but not their ingredients" do

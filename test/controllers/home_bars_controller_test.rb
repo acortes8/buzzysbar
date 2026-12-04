@@ -51,7 +51,6 @@ class HomeBarsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "#makeable a[href=?]", recipe_path(recipes(:mai_tai))
     assert_select "#missing_one", count: 0
-    assert_match "1 recipe still has only old-style ingredients", response.body
 
     bottles(:orgeat).update!(finished_on: Date.current)
     get tonight_home_bar_url
