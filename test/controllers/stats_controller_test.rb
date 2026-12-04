@@ -14,6 +14,14 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#bars a[href=?]", place_path(places(:bar))
     assert_select "#people a[href=?]", person_path(people(:one))
     assert_select "#people a[href=?]", person_path(people(:neighbor)), count: 0
+    assert_select "#by_month tbody tr", 12
+  end
+
+  test "the busiest month is labeled with its count" do
+    occasions(:tiki_night).update!(occurred_on: Date.current)
+    get stats_url
+    assert_select "#by_month tbody tr:last-child td", "1"
+    assert_select "#by_month span.font-semibold", "1"
   end
 
   test "stats are private" do

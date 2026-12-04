@@ -6,6 +6,7 @@ class LogbookStats
   DrinkStat = Data.define(:drink, :tastings_count, :ratings_count, :average_score)
   BarStat = Data.define(:place, :visits, :last_visit)
   PersonStat = Data.define(:person, :ratings_count, :average_score, :favorite_drink)
+  MonthCount = Data.define(:month, :tastings_count)
 
   # A drink needs this many ratings to be among the best rated, so a single
   # 5 doesn't top the list.
@@ -46,6 +47,16 @@ class LogbookStats
     occasions.select { |occasion| occasion.place.bar? }.group_by(&:place)
       .map { |place, visits| BarStat.new(place:, visits: visits.size, last_visit: visits.map(&:occurred_on).max) }
       .sort_by { |stat| [ -stat.visits, stat.place.name ] }.first(limit)
+  end
+
+  # Drinks logged in each of the last few months, oldest first, including
+  # months with none. Each month is its first day.
+  def tastings_by_month(months: 12)
+    counts = tastings.group_by { |tasting| tasting.occasion.occurred_on.beginning_of_month }.transform_values(&:size)
+    (months - 1).downto(0).map do |ago|
+      month = Date.current.beginning_of_month << ago
+      MonthCount.new(month:, tastings_count: counts.fetch(month, 0))
+    end
   end
 
   # Everyone who has rated something, most ratings first. A person's favorite
