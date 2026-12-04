@@ -53,11 +53,11 @@ The app is **private by default**, and it can still be shown off in three ways:
 2. **A demo account.** A "Try the demo" button logs visitors into a sandbox with made-up data: fictional people, occasions, ratings and photos. A scheduled Solid Queue job resets it every night. Demo recipes are written in our own words or use well-known classics.
 3. **The code and the write-up.** A clear README, good tests and CI, plus a write-up on alejandrocortes.dev about the design decisions: the occasion-centered model, a changing group of people, and private-with-public-sharing.
 
-## The home bar (later)
+## The home bar
 
-- **Bottles we own, grouped by category.** A recipe calls for "aged Jamaican rum," and any bottle in that category counts.
+- **Bottles we own, grouped by ingredient.** A recipe calls for "aged Jamaican rum," and any open bottle of that ingredient counts. Staples like lime juice can be marked "always on hand" instead of tracked as bottles.
 - **Homemade syrups with freshness.** Orgeat, falernum, cinnamon syrup and the like, with the date each was made, so we know when one needs replacing.
-- **"What can we make tonight?"** It suggests recipes we have everything for, and "which bottle should we buy next to unlock the most new drinks?"
+- **"What can we make tonight?"** It suggests recipes we have everything for, those missing one ingredient, and "which bottle should we buy next to unlock the most new drinks?"
 
 ## Roadmap
 
@@ -67,7 +67,7 @@ This is an ongoing hobby. Each phase should be usable on its own.
 2. **Demo account** with seed data and the nightly reset. From here on the site can be shown at every stage.
 3. **Public sharing.** Visibility settings plus public pages for chosen bar reviews, rankings and photos.
 4. **Recipe library.** Recipes with sources (book and page, bartender), and riffs linked to the recipe they're based on.
-5. **Home bar.** Bottles, rum categories, syrups with freshness dates, and "what can we make."
+5. **Home bar.** Bottles, syrups with freshness dates, and "what can we make." *(Built December 2026.)*
 6. **Extras.** Rankings and comparisons, stats, a map and "passport" of bars, a wishlist of bars and drinks, and "drinks from this book we haven't tried yet."
 
 ## What happens to the current code
@@ -88,6 +88,9 @@ This is an ongoing hobby. Each phase should be usable on its own.
 - **Public recipes:** opt-in like everything else, and a recipe whose source is a book can never be published. Existing recipes start unpublished. *(2026-11-13)*
 - **Recipe sources:** a `Book` record (title, author) with a page number, or a credit for a bartender or bar, or "ours". *(2026-11-13)*
 - **Required recipe fields:** title, drink, ingredients and instructions. The photo and description are optional. *(2026-11-13)*
+- **Recipe ingredients:** structured lines (amount, unit, ingredient, note, garnish), each pointing to an `Ingredient` in the logbook, so the home bar can match recipes to bottles. *(phase 5)*
+- **Ingredient categories:** flat for now. "Aged Jamaican rum" and "aged rum" are separate ingredients; a hierarchy (any aged rum counts) can come later if it's missed. *(phase 5)*
+- **Home bars:** one per logbook. *(phase 5)*
 - **Old `/beverages` links** redirect to the public `/cocktails` pages (a `/beverages/:id` link goes to `/cocktails/:id`), since those links were public. *(2026-11-13)*
 
 ## Open questions

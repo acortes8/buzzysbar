@@ -1,5 +1,5 @@
 # Builds the demo logbook that portfolio visitors sign in to: made-up people,
-# bars, occasions, tastings, ratings and recipes. reset! clears it and builds it again,
+# bars, occasions, tastings, ratings, recipes and a home bar. reset! clears it and builds it again,
 # so anything visitors change only lasts until the next reset. It also signs
 # out visitors who started more than a day ago, so sessions don't pile up.
 class DemoLogbook
@@ -50,6 +50,27 @@ class DemoLogbook
     { drink: "Jungle Bird", title: "Lava Room Jungle Bird", source: "bartender", credit: "Kai at Lava Room",
       ingredients: [ "1 1/2 oz blackstrap rum", "3/4 oz Campari", "1 1/2 oz pineapple juice", "1/2 oz lime juice", "1/2 oz demerara syrup" ],
       instructions: [ "Shake with ice.", "Strain over a large ice cube in a rocks glass." ] }
+  ]
+
+  # Staples the home bar always has, so they don't need bottles.
+  ON_HAND = [ "lime juice", "simple syrup", "pineapple juice", "orange juice" ]
+
+  # How many days each homemade syrup keeps.
+  KEEPS_FOR_DAYS = { "orgeat" => 14, "demerara syrup" => 30, "cinnamon syrup" => 21 }
+
+  # Made-up brands, homemade syrups (the orgeat needs using soon and the
+  # cinnamon syrup is past it) and a finished bottle. There's no Campari or
+  # cream of coconut, so "What can we make?" has something to suggest buying.
+  BOTTLES = [
+    { ingredient: "aged rum", name: "Old Harbor 12 Year" },
+    { ingredient: "aged rum", name: "Old Harbor 12 Year", finished_days_ago: 20 },
+    { ingredient: "light rum", name: "Palm Coast White" },
+    { ingredient: "dark rum", name: "Black Reef" },
+    { ingredient: "blackstrap rum", name: "Molasses Point" },
+    { ingredient: "orange curaçao", name: "Isla Dry Curaçao" },
+    { ingredient: "orgeat", made_days_ago: 11 },
+    { ingredient: "demerara syrup", made_days_ago: 4 },
+    { ingredient: "cinnamon syrup", made_days_ago: 30 }
   ]
 
   # Each tasting is [ drink, notes, { person => score } ], plus the title of
@@ -137,6 +158,7 @@ class DemoLogbook
       places = PLACES.to_h { |name, kind| [ name, logbook.places.create!(name: name, kind: kind) ] }
       drinks = DRINKS.to_h { |name, description| [ name, logbook.drinks.create!(name: name, description: description) ] }
       recipes = build_recipes(drinks)
+      build_home_bar
 
       OCCASIONS.each do |details|
         occasion = logbook.occasions.create!(place: places.fetch(details[:place]), occurred_on: Date.current - details[:days_ago],
@@ -160,6 +182,24 @@ class DemoLogbook
           recipe_ingredients_attributes: details[:ingredients].map { |line| RecipeIngredient.parse(line) },
           instruction_section: html_list(:ol, details[:instructions]),
           description: details[:description])
+      end
+    end
+
+    # After the recipes, so bottles and staples use the ingredients they created.
+    def build_home_bar
+      ON_HAND.each { |name| ingredient(name).update!(on_hand: true) }
+      KEEPS_FOR_DAYS.each { |name, days| ingredient(name).update!(keeps_for_days: days) }
+
+      BOTTLES.each do |details|
+        ingredient(details[:ingredient]).bottles.create!(name: details[:name],
+          made_on: (Date.current - details[:made_days_ago] if details[:made_days_ago]),
+          finished_on: (Date.current - details[:finished_days_ago] if details[:finished_days_ago]))
+      end
+    end
+
+    def ingredient(name)
+      logbook.ingredients.find_or_initialize_by_name(name).tap do |ingredient|
+        ingredient.update!(kind: Ingredient.guess_kind(name)) if ingredient.new_record?
       end
     end
 
