@@ -1,5 +1,5 @@
 # Builds the demo logbook that portfolio visitors sign in to: made-up people,
-# bars, occasions, tastings, ratings, recipes and a home bar. reset! clears it and builds it again,
+# bars, occasions, tastings, ratings, recipes, a home bar and a wishlist. reset! clears it and builds it again,
 # so anything visitors change only lasts until the next reset. It also signs
 # out visitors who started more than a day ago, so sessions don't pile up.
 class DemoLogbook
@@ -72,6 +72,12 @@ class DemoLogbook
     { ingredient: "demerara syrup", made_days_ago: 4 },
     { ingredient: "cinnamon syrup", made_days_ago: 30 }
   ]
+
+  # A made-up bar and drinks we haven't had yet, with why we want to try them.
+  WISHLIST = {
+    places: { "The Blowfish Room" => "Sam says the rum list is huge." },
+    drinks: { "Three Dots and a Dash" => "Maya's pick for next time.", "Port Light" => nil }
+  }
 
   # Each tasting is [ drink, notes, { person => score } ], plus the title of
   # the recipe it was made with, if any.
@@ -169,6 +175,8 @@ class DemoLogbook
           scores.each { |name, score| tasting.ratings.create!(person: people.fetch(name), score: score) }
         end
       end
+
+      build_wishlist
     end
 
     # Recipes in order, so a riff's original is built before it.
@@ -182,6 +190,14 @@ class DemoLogbook
           recipe_ingredients_attributes: details[:ingredients].map { |line| RecipeIngredient.parse(line) },
           instruction_section: html_list(:ol, details[:instructions]),
           description: details[:description])
+      end
+    end
+
+    # After the occasions, since logging a drink or visiting a bar takes it off.
+    def build_wishlist
+      WISHLIST[:places].each { |name, note| logbook.places.create!(name: name, want_to_try: true, wishlist_note: note) }
+      WISHLIST[:drinks].each do |name, note|
+        logbook.drinks.find_or_initialize_by_name(name).update!(want_to_try: true, wishlist_note: note)
       end
     end
 

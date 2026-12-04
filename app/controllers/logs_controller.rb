@@ -1,10 +1,12 @@
 class LogsController < ApplicationController
-  # GET /log/new or /log/new?occasion_id=1
+  # GET /log/new, /log/new?occasion_id=1, or with drink_name or place_name
+  # filled in, e.g. from the wishlist.
   def new
     @log = if params[:occasion_id]
       DrinkLog.for_occasion(Current.logbook.occasions.find(params[:occasion_id]))
     else
-      DrinkLog.new(logbook: Current.logbook, person_ids: [ Current.user.person&.id ].compact)
+      DrinkLog.new(logbook: Current.logbook, person_ids: [ Current.user.person&.id ].compact,
+        drink_name: params[:drink_name], place_name: params[:place_name])
     end
   end
 

@@ -69,6 +69,6 @@ class PlacesController < ApplicationController
     # Only allow a list of trusted parameters through. Demo visitors are
     # anonymous, so they can't publish anything.
     def place_params
-      params.expect(place: demo? ? [ :name, :kind, :review ] : [ :name, :kind, :review, :published ])
+      params.expect(place: demo? ? [ :name, :kind, :review, :want_to_try, :wishlist_note ] : [ :name, :kind, :review, :want_to_try, :wishlist_note, :published ])
     end
 end

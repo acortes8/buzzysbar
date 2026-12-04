@@ -38,6 +38,13 @@ class DemoLogbookTest < ActiveSupport::TestCase
     assert_equal DemoLogbook::BOTTLES.size, Bottle.joins(:ingredient).where(ingredients: { logbook: logbook }).count
   end
 
+  test "has a wishlist of bars and drinks we haven't had" do
+    logbook = DemoLogbook.reset!
+    assert_equal DemoLogbook::WISHLIST[:places].keys, logbook.places.wanted.pluck(:name)
+    assert_equal DemoLogbook::WISHLIST[:drinks].keys.sort, logbook.drinks.wanted.pluck(:name).sort
+    assert_empty logbook.drinks.wanted.joins(:tastings)
+  end
+
   test "dates are counted back from today" do
     logbook = DemoLogbook.reset!
     assert_equal Date.current - 3, logbook.occasions.maximum(:occurred_on)

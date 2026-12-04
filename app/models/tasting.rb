@@ -13,6 +13,9 @@ class Tasting < ApplicationRecord
 
   delegate :logbook_id, to: :occasion, allow_nil: true
 
+  # Once we've had a drink, it's off the wishlist.
+  after_create { drink.update!(want_to_try: false) if drink.want_to_try? }
+
   attribute :remove_photo, :boolean
   # A new upload wins over "remove photo" if both are sent.
   after_save { photo.purge_later if remove_photo && photo.attached? && !attachment_changes.key?("photo") }

@@ -1,0 +1,54 @@
+<% content_for :title, "Wishlist" %>
+
+<div class="space-y-8">
+  <% if notice.present? %>
+    <p class="flash-notice" id="notice"><%= notice %></p>
+  <% end %>
+  <% if alert.present? %>
+    <p class="flash-alert" id="alert"><%= alert %></p>
+  <% end %>
+
+  <div>
+    <h1 class="page-title">Wishlist</h1>
+    <p class="mt-1 text-muted">Bars to go to and drinks to try. Logging one takes it off.</p>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <% [ [ "places", "Bars", @places, :place, "Add a bar", "The Blowfish Room" ],
+         [ "drinks", "Drinks", @drinks, :drink, "Add a drink", "Three Dots and a Dash" ] ].each do |id, heading, records, scope, button, example| %>
+      <section id="wishlist_<%= id %>" class="space-y-3">
+        <h2 class="section-title"><%= heading %></h2>
+        <% if records.any? %>
+          <ul class="card divide-y divide-line p-0">
+            <% records.each do |record| %>
+              <li id="<%= dom_id record, :wishlist %>" class="space-y-2 px-6 py-4">
+                <div>
+                  <%= link_to record.name, record, class: "text-lg font-bold text-cream hover:text-accent" %>
+                  <% if record.wishlist_note %><p class="text-muted"><%= record.wishlist_note %></p><% end %>
+                </div>
+                <div class="actions">
+                  <%= link_to "Log it", new_log_path(scope == :drink ? { drink_name: record.name } : { place_name: record.name }), class: "button-secondary min-h-9 px-4 text-sm" %>
+                  <%= button_to "Remove", [ :wishlist, record ], method: :delete, class: "button-tertiary min-h-9 px-4 text-sm" %>
+                </div>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="card text-muted">Nothing here yet.</p>
+        <% end %>
+
+        <%= form_with scope: scope, url: [ :wishlist, id.to_sym ], class: "card space-y-3" do |form| %>
+          <div>
+            <%= form.label :name, button, class: "field-label" %>
+            <%= form.text_field :name, required: true, placeholder: example, class: "input" %>
+          </div>
+          <div>
+            <%= form.label :wishlist_note, "Why (optional)", class: "field-label" %>
+            <%= form.text_field :wishlist_note, class: "input" %>
+          </div>
+          <%= form.submit button, class: "button-primary" %>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+</div>

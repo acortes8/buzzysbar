@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_050000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_060000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -88,6 +88,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_050000) do
     t.datetime "updated_at", null: false
     t.bigint "logbook_id", null: false
     t.boolean "published", default: false, null: false
+    t.boolean "want_to_try", default: false, null: false
+    t.string "wishlist_note"
     t.index "logbook_id, lower((name)::text)", name: "index_drinks_on_logbook_id_and_lower_name", unique: true
   end
 
@@ -145,6 +147,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_050000) do
     t.bigint "logbook_id", null: false
     t.boolean "published", default: false, null: false
     t.text "review"
+    t.boolean "want_to_try", default: false, null: false
+    t.string "wishlist_note"
     t.index ["logbook_id"], name: "index_places_on_logbook_id"
   end
 

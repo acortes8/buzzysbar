@@ -26,6 +26,15 @@
     <%= form.text_area :review, rows: 5, class: input_class(place, :review) %>
   </div>
 
+  <div class="mb-6 space-y-2">
+    <div class="flex items-start gap-2">
+      <%= form.check_box :want_to_try %>
+      <%= form.label :want_to_try, "Want to go here (it stays on the wishlist until we log a visit)" %>
+    </div>
+    <%= form.label :wishlist_note, "Why (optional)", class: "field-label" %>
+    <%= form.text_field :wishlist_note, placeholder: "Heard the rum list is huge", class: input_class(place, :wishlist_note) %>
+  </div>
+
   <% unless demo? %>
     <div class="mb-6 flex items-start gap-2">
       <%= form.check_box :published %>

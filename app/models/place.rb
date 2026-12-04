@@ -9,6 +9,7 @@ class Place < ApplicationRecord
   enum :kind, { bar: "bar", home: "home" }, validate: true
 
   normalizes :name, with: ->(name) { name.squish }
+  normalizes :wishlist_note, with: ->(note) { note.squish.presence }
 
   validates :name, presence: true
   # A home's name can identify someone, so only bars get public reviews.
@@ -17,6 +18,8 @@ class Place < ApplicationRecord
   # Places are private until someone publishes one; published bars get a
   # public review page.
   scope :published, -> { where(published: true) }
+  # On the wishlist; an occasion there takes it off (see Occasion).
+  scope :wanted, -> { where(want_to_try: true) }
 
   # Finds a place by name, ignoring case and extra spaces, or builds a new one.
   # Call it on a logbook's places: logbook.places.find_or_initialize_by_name("lava room").
