@@ -44,14 +44,44 @@
     <% end %>
   </section>
 
-  <section class="space-y-3">
-    <h2 class="section-title">Every time we've had it</h2>
-    <% if @drink.tastings.any? %>
-      <div class="card divide-y divide-line py-2">
-        <% @drink.tastings.sort_by { |tasting| tasting.occasion.occurred_on }.reverse_each do |tasting| %>
-          <%= render tasting, heading: link_to(tasting.occasion.title, tasting.occasion, class: "text-cream hover:text-accent") %>
+  <% if @drink.tastings.many? && (favorites = @drink.favorite_ratings).any? %>
+    <section id="favorites" class="space-y-3">
+      <h2 class="section-title">Favorites</h2>
+      <ul class="card space-y-2">
+        <% favorites.each do |rating| %>
+          <li>
+            <span class="font-medium"><%= rating.person.name %></span>:
+            <%= link_to rating.tasting.occasion.title, rating.tasting.occasion, class: "underline hover:text-accent" %>
+            <span class="score ml-1"><%= format_score(rating.score) %></span>
+          </li>
         <% end %>
-      </div>
+      </ul>
+    </section>
+  <% end %>
+
+  <section class="space-y-3">
+    <div class="flex flex-wrap items-baseline justify-between gap-3">
+      <h2 class="section-title">Every time we've had it</h2>
+      <% if @drink.tastings.many? %>
+        <p class="text-sm text-muted">
+          Sort:
+          <%= link_to_unless !@sort_by_date, "best first", drink_path(@drink), class: "underline hover:text-cream" do %><span class="font-semibold text-cream">best first</span><% end %>
+          ·
+          <%= link_to_unless @sort_by_date, "newest first", drink_path(@drink, sort: "date"), class: "underline hover:text-cream" do %><span class="font-semibold text-cream">newest first</span><% end %>
+        </p>
+      <% end %>
+    </div>
+    <% if @tastings.any? %>
+      <ol id="tastings" class="card divide-y divide-line py-2">
+        <% @tastings.each.with_index(1) do |tasting, rank| %>
+          <li>
+            <%= render tasting, heading: safe_join([
+              (tag.span("#{rank}.", class: "mr-1 text-gold") if !@sort_by_date && @tastings.many?),
+              link_to(tasting.occasion.title, tasting.occasion, class: "text-cream hover:text-accent")
+            ]) %>
+          </li>
+        <% end %>
+      </ol>
     <% else %>
       <p class="text-muted">Not tried yet.</p>
     <% end %>

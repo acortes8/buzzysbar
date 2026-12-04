@@ -29,6 +29,30 @@ class DrinksControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "ranks every time we've had a drink, best first, and says who liked which best" do
+    drink = drinks(:mai_tai)
+    occasion = logbooks(:family).occasions.create!(place: places(:home), occurred_on: "2026-10-15", people: [ people(:one), people(:guest) ])
+    better = occasion.tastings.create!(drink: drink, ratings_attributes: [ { person: people(:one), score: 5 }, { person: people(:guest), score: 4.5 } ])
+
+    get drink_url(drink)
+    assert_select "#tastings > li", 2
+    assert_select "#tastings > li:first-child ##{dom_id(better)}"
+    assert_select "#tastings > li:first-child h3", /\A1\./
+    assert_select "#favorites li", 2
+    assert_select "#favorites li", text: /One:\s*Home/
+
+    get drink_url(drink, sort: "date")
+    assert_select "#tastings > li:first-child ##{dom_id(better)}"
+    assert_select "#tastings > li:last-child ##{dom_id(tastings(:mai_tai_at_tiki_night))}"
+    assert_select "#tastings h3", text: /\A\d\./, count: 0
+  end
+
+  test "a drink tried once has no favorites or sorting" do
+    get drink_url(drinks(:mai_tai))
+    assert_select "#favorites", count: 0
+    assert_select "a", text: "newest first", count: 0
+  end
+
   test "should get edit" do
     get edit_drink_url(@drink)
     assert_response :success

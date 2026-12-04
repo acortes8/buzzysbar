@@ -38,6 +38,16 @@ class DrinkTest < ActiveSupport::TestCase
     assert_equal [ better, tastings(:mai_tai_at_tiki_night), unrated ], drink.reload.ranked_tastings
   end
 
+  test "favorite ratings are each person's best rating, the latest if tied" do
+    drink = drinks(:mai_tai)
+    occasion = logbooks(:family).occasions.create!(place: places(:home), occurred_on: "2026-10-15", people: [ people(:one), people(:guest) ])
+    later = occasion.tastings.create!(drink: drink, ratings_attributes: [ { person: people(:one), score: 4.5 }, { person: people(:guest), score: 3 } ])
+
+    favorites = drink.reload.favorite_ratings
+    assert_equal [ people(:one), people(:guest) ].sort_by(&:name), favorites.map(&:person)
+    assert_equal later, favorites.find { |rating| rating.person == people(:one) }.tasting
+  end
+
   test "find_or_initialize_by_name finds a drink ignoring case and spacing" do
     assert_equal drinks(:mai_tai), logbooks(:family).drinks.find_or_initialize_by_name("  mai   TAI ")
   end

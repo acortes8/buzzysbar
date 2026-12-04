@@ -6,8 +6,11 @@ class DrinksController < ApplicationController
     @drinks = Current.logbook.drinks.includes(:tastings, :recipes).order(:name)
   end
 
-  # GET /drinks/1 or /drinks/1.json
+  # GET /drinks/1 or /drinks/1.json. Tastings are ranked best first, or
+  # listed newest first with ?sort=date.
   def show
+    @sort_by_date = params[:sort] == "date"
+    @tastings = @sort_by_date ? @drink.tastings.sort_by { |tasting| tasting.occasion.occurred_on }.reverse : @drink.ranked_tastings
   end
 
   # GET /drinks/new

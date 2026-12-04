@@ -22,4 +22,12 @@ class Drink < ApplicationRecord
   def ranked_tastings
     tastings.sort_by { |tasting| [ -(tasting.average_score || 0), -tasting.occasion.occurred_on.jd ] }
   end
+
+  # Each person's best rating of this drink (the most recent if tied), by name,
+  # so the drink page can say who liked which version best.
+  def favorite_ratings
+    tastings.flat_map(&:ratings).group_by(&:person)
+      .map { |_, ratings| ratings.max_by { |rating| [ rating.score, rating.tasting.occasion.occurred_on ] } }
+      .sort_by { |rating| rating.person.name }
+  end
 end
