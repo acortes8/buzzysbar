@@ -16,6 +16,15 @@ class StatsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#people a[href=?]", person_path(people(:neighbor)), count: 0
   end
 
+  test "the header's More menu is marked current on pages inside it" do
+    get stats_url
+    assert_select "#more-menu summary[aria-current=page]"
+    assert_select "#more-menu a[aria-current=page]", "Stats"
+
+    get drinks_url
+    assert_select "#more-menu summary[aria-current]", count: 0
+  end
+
   test "stats are private" do
     delete session_url
     get stats_url
