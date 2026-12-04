@@ -11,6 +11,34 @@ class PlacesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "shows bars we've been to or want to try on the map, and stamps the passport" do
+    places(:bar).update!(latitude: 41.89, longitude: -87.63)
+    wanted = logbooks(:family).places.create!(name: "Lost Lake", want_to_try: true, latitude: 41.92, longitude: -87.70)
+    logbooks(:family).places.create!(name: "Pinned but never mind", latitude: 41.9, longitude: -87.6)
+
+    get places_url
+    pins = JSON.parse(css_select("[data-controller=bar-map]").first["data-bar-map-bars-value"])
+    assert_equal [ places(:bar).name, wanted.name ].sort, pins.map { |pin| pin["name"] }.sort
+    assert_equal 1, pins.find { |pin| pin["name"] == places(:bar).name }["visits"]
+    assert_select "link[href*=leaflet]"
+
+    assert_select "#passport li", 1
+    assert_select "#passport li", text: /No. 1.*The Tiki Hut.*First visit October 1st, 2026/m
+    assert_select "#passport", text: /1 bar visited · 1 on the wishlist/
+  end
+
+  test "without pinned bars, the places page says how to add one" do
+    get places_url
+    assert_select "[data-controller=bar-map]", count: 0
+    assert_select "#bar_map", text: /Pin a bar on the map/
+  end
+
+  test "should save a bar's location" do
+    patch place_url(places(:bar)), params: { place: { latitude: "41.893200", longitude: "-87.635200" } }
+    assert_redirected_to place_url(places(:bar))
+    assert_equal BigDecimal("41.8932"), places(:bar).reload.latitude
+  end
+
   test "should get new" do
     get new_place_url
     assert_response :success

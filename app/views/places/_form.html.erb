@@ -1,3 +1,5 @@
+<% content_for :head, stylesheet_link_tag("leaflet") %>
+
 <%= form_with(model: place, class: "contents") do |form| %>
   <% if place.errors.any? %>
     <div id="error_explanation" class="error-explanation">
@@ -16,9 +18,24 @@
     <%= form.text_field :name, class: input_class(place, :name) %>
   </div>
 
-  <div class="mb-6">
-    <%= form.label :kind, class: "field-label" %>
-    <%= form.select :kind, Place.kinds.keys.map { |kind| [ kind.humanize, kind ] }, {}, class: input_class(place, :kind) %>
+  <% start = location_picker_start(Current.logbook) %>
+  <div data-controller="location-picker" data-location-picker-center-value="<%= start[:center].to_json %>" data-location-picker-zoom-value="<%= start[:zoom] %>">
+    <div class="mb-6">
+      <%= form.label :kind, class: "field-label" %>
+      <%= form.select :kind, Place.kinds.keys.map { |kind| [ kind.humanize, kind ] }, {},
+            class: input_class(place, :kind), data: { location_picker_target: "kind", action: "location-picker#toggle" } %>
+    </div>
+
+    <div class="mb-6" data-location-picker-target="section">
+      <span class="field-label">Location (optional)</span>
+      <p class="hint">Click the map to pin the bar, and drag the pin to move it. Homes don't keep a location.</p>
+      <div data-location-picker-target="map" class="mt-2 h-72 overflow-hidden rounded-xl border-[1.5px] border-line-strong bg-lagoon-700"></div>
+      <%= form.hidden_field :latitude, data: { location_picker_target: "latitude" } %>
+      <%= form.hidden_field :longitude, data: { location_picker_target: "longitude" } %>
+      <div class="actions mt-2">
+        <button type="button" data-action="location-picker#clear" class="button-tertiary min-h-9 px-4 text-sm">Clear location</button>
+      </div>
+    </div>
   </div>
 
   <div class="mb-6">

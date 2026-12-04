@@ -17,6 +17,14 @@ class DemoLogbook
     "Maya's place" => :home
   }
 
+  # Made-up spots for the made-up bars, around Chicago, for the bar map.
+  LOCATIONS = {
+    "The Coconut Lantern" => [ 41.8932, -87.6352 ],
+    "Lava Room" => [ 41.9105, -87.6774 ],
+    "The Driftwood" => [ 41.8796, -87.6481 ],
+    "The Blowfish Room" => [ 41.9318, -87.6437 ]
+  }
+
   DRINKS = {
     "Mai Tai" => "Aged rum, lime, orange curaçao and orgeat.",
     "Zombie" => "Several rums, lime, grapefruit and cinnamon. Famously strong.",
@@ -161,7 +169,7 @@ class DemoLogbook
 
     def build
       people = PEOPLE.index_with { |name| logbook.people.create!(name: name, user: (user if name == "You")) }
-      places = PLACES.to_h { |name, kind| [ name, logbook.places.create!(name: name, kind: kind) ] }
+      places = PLACES.to_h { |name, kind| [ name, logbook.places.create!(name: name, kind: kind, **location(name)) ] }
       drinks = DRINKS.to_h { |name, description| [ name, logbook.drinks.create!(name: name, description: description) ] }
       recipes = build_recipes(drinks)
       build_home_bar
@@ -195,7 +203,7 @@ class DemoLogbook
 
     # After the occasions, since logging a drink or visiting a bar takes it off.
     def build_wishlist
-      WISHLIST[:places].each { |name, note| logbook.places.create!(name: name, want_to_try: true, wishlist_note: note) }
+      WISHLIST[:places].each { |name, note| logbook.places.create!(name: name, want_to_try: true, wishlist_note: note, **location(name)) }
       WISHLIST[:drinks].each do |name, note|
         logbook.drinks.find_or_initialize_by_name(name).update!(want_to_try: true, wishlist_note: note)
       end
@@ -217,6 +225,11 @@ class DemoLogbook
       logbook.ingredients.find_or_initialize_by_name(name).tap do |ingredient|
         ingredient.update!(kind: Ingredient.guess_kind(name)) if ingredient.new_record?
       end
+    end
+
+    def location(name)
+      latitude, longitude = LOCATIONS[name]
+      { latitude:, longitude: }
     end
 
     # Rich text for a list, e.g. html_list(:ol, [ "Shake" ]) is "<ol><li>Shake</li></ol>".
