@@ -40,6 +40,14 @@ class LogbookStatsTest < ActiveSupport::TestCase
     assert_equal [ people(:guest), 1, drinks(:mai_tai) ], [ guest.person, guest.ratings_count, guest.favorite_drink ]
   end
 
+  test "drinks logged per month, oldest first, with empty months" do
+    travel_to Date.new(2026, 11, 20) do
+      months = LogbookStats.new(logbooks(:family)).tastings_by_month(months: 3)
+      assert_equal [ Date.new(2026, 9, 1), Date.new(2026, 10, 1), Date.new(2026, 11, 1) ], months.map(&:month)
+      assert_equal [ 0, 3, 0 ], months.map(&:tastings_count)
+    end
+  end
+
   test "an empty logbook has no stats" do
     stats = LogbookStats.new(Logbook.create!(name: "Empty"))
     assert_equal 0, stats.tastings_count
