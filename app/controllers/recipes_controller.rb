@@ -15,10 +15,16 @@ class RecipesController < ApplicationController
   def new
     based_on = Current.logbook.recipes.find_by(id: params[:based_on_id])
     @recipe = Recipe.new(based_on: based_on, drink: Current.logbook.drinks.find_by(id: params[:drink_id]) || based_on&.drink)
+    4.times { @recipe.recipe_ingredients.build }
   end
 
-  # GET /recipes/1/edit
+  # GET /recipes/1/edit. A recipe from before ingredient lines gets them
+  # filled in from its old ingredient text, to check and save.
   def edit
+    if @recipe.recipe_ingredients.none? && @recipe.ingredient_section.present?
+      @recipe.build_ingredient_lines_from_section
+      @converting_ingredients = true
+    end
   end
 
   # POST /recipes or /recipes.json
@@ -30,6 +36,7 @@ class RecipesController < ApplicationController
         format.html { redirect_to @recipe, notice: "Recipe was successfully created." }
         format.json { render :show, status: :created, location: @recipe }
       else
+        @recipe.recipe_ingredients.build if @recipe.ingredient_lines.none?
         format.html { render :new, status: :unprocessable_entity }
         format.json { render json: @recipe.errors, status: :unprocessable_entity }
       end
@@ -62,16 +69,17 @@ class RecipesController < ApplicationController
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_recipe
-      @recipe = Current.logbook.recipes.find(params.expect(:id))
+      @recipe = Current.logbook.recipes.includes(recipe_ingredients: :ingredient).find(params.expect(:id))
     end
 
-    # Only allow a list of trusted parameters through. The drink and book are
-    # found or created by name in the current logbook, so an id can't reach
-    # another logbook's records; the original of a riff is checked by the
+    # Only allow a list of trusted parameters through. The drink, book and
+    # each line's ingredient are found or created by name in the current
+    # logbook, so an id can't reach another logbook's records; the original of a riff is checked by the
     # model's same-logbook validation. Demo visitors can't upload photos or publish.
     def recipe_params
       permitted = params.expect(recipe: [ :title, :drink_name, :featured_image, :ingredient_section, :instruction_section,
-        :description, :source, :book_title, :page, :credit, :based_on_id, :published ])
+        :description, :source, :book_title, :page, :credit, :based_on_id, :published,
+        recipe_ingredients_attributes: [ [ :id, :quantity, :unit, :ingredient_name, :note, :garnish, :_destroy ] ] ])
       permitted = permitted.except(:featured_image, :published) if demo?
       permitted[:source] = permitted[:source].presence if permitted.key?(:source)
       if permitted.key?(:drink_name)

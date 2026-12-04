@@ -20,12 +20,45 @@ class RecipesTest < ApplicationSystemTestCase
 
     enter "Title", with: "Jungle Bird"
     enter "Drink", with: "Jungle Bird"
-    find("trix-editor#recipe_ingredient_section").execute_script("this.editor.insertString(arguments[0])", "Rum, Campari, pineapple, lime")
+    within all("[data-ingredient-line]")[0] do
+      enter "Amount", with: "1 1/2"
+      find("[aria-label=Unit] option[value=oz]").select_option
+      enter "Ingredient", with: "Blackstrap rum"
+    end
+    within all("[data-ingredient-line]")[1] do
+      enter "Amount", with: "3/4"
+      find("[aria-label=Unit] option[value=oz]").select_option
+      enter "Ingredient", with: "Campari"
+    end
     find("trix-editor#recipe_instruction_section").execute_script("this.editor.insertString(arguments[0])", "Shake with ice")
     press "Create Recipe"
 
     assert_text "Recipe was successfully created"
     assert_text "A recipe for Jungle Bird"
+    assert_selector "li", text: "1 1/2 oz Blackstrap rum"
+    assert_selector "li", text: "3/4 oz Campari"
+  end
+
+  test "adds and removes ingredient lines" do
+    sign_in_as users(:one)
+    visit edit_recipe_url(@recipe)
+    assert_selector "[data-ingredient-line]", count: 3
+
+    press "Add ingredient"
+    assert_selector "[data-ingredient-line]", count: 4
+    within all("[data-ingredient-line]").last do
+      enter "Amount", with: "1/2"
+      enter "Ingredient", with: "Orange curaçao"
+    end
+    within all("[data-ingredient-line]")[1] do
+      press "Remove"
+    end
+    assert_selector "[data-ingredient-line]", count: 3
+    press "Update Recipe"
+
+    assert_text "Recipe was successfully updated"
+    assert_selector "li", text: "1/2 Orange curaçao"
+    assert_no_text "Orgeat"
   end
 
   test "should update recipe" do

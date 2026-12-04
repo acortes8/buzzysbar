@@ -32,4 +32,15 @@
       </div>
     </div>
   <% end %>
+
+  <% if @other_ingredients.any? %>
+    <section class="space-y-3" id="other_ingredients">
+      <h2 class="section-title">In recipes, not in the home bar</h2>
+      <p class="flex flex-wrap gap-2">
+        <% @other_ingredients.each do |ingredient| %>
+          <%= link_to ingredient.name, edit_ingredient_path(ingredient), class: "tag hover:text-cream" %>
+        <% end %>
+      </p>
+    </section>
+  <% end %>
 </div>

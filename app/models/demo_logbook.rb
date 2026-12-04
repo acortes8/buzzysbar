@@ -35,10 +35,10 @@ class DemoLogbook
   # None are published, so the demo never reaches the public cocktail pages.
   RECIPES = [
     { drink: "Mai Tai", title: "Mai Tai", source: "ours",
-      ingredients: [ "2 oz aged rum", "3/4 oz lime juice", "1/2 oz orange curaçao", "1/4 oz orgeat", "1/4 oz simple syrup", "Garnish: mint sprig and a spent lime shell" ],
+      ingredients: [ "2 oz aged rum", "3/4 oz lime juice", "1/2 oz orange curaçao", "1/4 oz orgeat", "1/4 oz simple syrup", "Garnish: mint sprig", "Garnish: spent lime shell" ],
       instructions: [ "Shake everything with crushed ice.", "Pour it all, ice included, into a double old fashioned glass.", "Garnish with the mint and lime shell." ] },
     { drink: "Mai Tai", title: "Homemade Orgeat Mai Tai", source: "ours", based_on: "Mai Tai",
-      ingredients: [ "2 oz aged rum", "3/4 oz lime juice", "1/2 oz orange curaçao", "1/2 oz homemade orgeat", "Garnish: mint sprig" ],
+      ingredients: [ "2 oz aged rum", "3/4 oz lime juice", "1/2 oz orange curaçao", "1/2 oz orgeat, homemade", "Garnish: mint sprig" ],
       instructions: [ "Shake with crushed ice and pour unstrained.", "The homemade orgeat is less sweet, so it replaces the simple syrup." ],
       description: "Our Mai Tai with orgeat made from toasted almonds." },
     { drink: "Daiquiri", title: "Daiquiri", source: "ours",
@@ -125,6 +125,8 @@ class DemoLogbook
       logbook.people.destroy_all
       logbook.places.destroy_all
       Recipe.where(drink: logbook.drinks).destroy_all
+      Bottle.where(ingredient: logbook.ingredients).destroy_all
+      logbook.ingredients.destroy_all
       logbook.drinks.destroy_all
       logbook.books.destroy_all
       logbook.users.where.not(id: user.id).destroy_all
@@ -155,13 +157,13 @@ class DemoLogbook
           title: details[:title], source: details[:source], credit: details[:credit],
           book: (book if details[:source] == "book"), page: details[:page],
           based_on: (recipes.fetch(details[:based_on]) if details[:based_on]),
-          ingredient_section: html_list(:ul, details[:ingredients]),
+          recipe_ingredients_attributes: details[:ingredients].map { |line| RecipeIngredient.parse(line) },
           instruction_section: html_list(:ol, details[:instructions]),
           description: details[:description])
       end
     end
 
-    # Rich text for a list, e.g. html_list(:ul, [ "2 oz rum" ]) is "<ul><li>2 oz rum</li></ul>".
+    # Rich text for a list, e.g. html_list(:ol, [ "Shake" ]) is "<ol><li>Shake</li></ol>".
     def html_list(tag, items)
       helpers = ActionController::Base.helpers
       helpers.content_tag(tag, helpers.safe_join(items.map { |item| helpers.content_tag(:li, item) }))

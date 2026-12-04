@@ -9,6 +9,6 @@ class CocktailsController < ApplicationController
   end
 
   def show
-    @recipe = Recipe.published.includes(:drink).find(params.expect(:id))
+    @recipe = Recipe.published.includes(:drink, recipe_ingredients: :ingredient).find(params.expect(:id))
   end
 end

@@ -1,0 +1,24 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+# The Mai Tai has ingredient lines; the Smuggler's Cove Mai Tai still has only
+# its old rich-text ingredients.
+mai_tai_rum:
+  recipe: mai_tai
+  ingredient: jamaican_rum
+  position: 0
+  amount: 2
+  unit: oz
+
+mai_tai_orgeat:
+  recipe: mai_tai
+  ingredient: orgeat
+  position: 1
+  amount: 0.5
+  unit: oz
+  note: homemade
+
+mai_tai_mint:
+  recipe: mai_tai
+  ingredient: mint
+  position: 2
+  garnish: true

@@ -13,7 +13,8 @@ class CocktailsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", "Mai Tai"
     assert_match "Our own recipe", response.body
-    assert_match "orgeat", response.body
+    assert_select "li", "1/2 oz Orgeat, homemade"
+    assert_select "p", "Garnish: Mint sprig"
   end
 
   test "links the drink's ranking when it's published" do

@@ -25,6 +25,12 @@ class HomeBarsControllerTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(ingredients(:orgeat))} p", text: "None open"
   end
 
+  test "lists ingredients only recipes use separately" do
+    get home_bar_url
+    assert_select "##{dom_id(ingredients(:mint))}", count: 0
+    assert_select "#other_ingredients a[href=?]", edit_ingredient_path(ingredients(:mint)), text: "Mint sprig"
+  end
+
   test "requires login" do
     delete session_url
     get home_bar_url

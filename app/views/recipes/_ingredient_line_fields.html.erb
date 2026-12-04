@@ -1,0 +1,12 @@
+<%# One row of the ingredients on the recipe form. Removing it marks it for deletion; a new, empty row is ignored. %>
+<div data-ingredient-line <%= "hidden" if form.object.marked_for_destruction? %> class="grid grid-cols-[5rem_6.5rem_1fr] gap-2 border-b border-line pb-3 last:border-0 sm:grid-cols-[5rem_6.5rem_1fr_10rem_auto_auto] sm:items-center sm:border-0 sm:pb-0">
+  <%= form.hidden_field :_destroy %>
+  <%= form.text_field :quantity, placeholder: "Amount", aria: { label: "Amount" }, inputmode: "decimal", class: input_class(form.object, :quantity) %>
+  <%= form.select :unit, RecipeIngredient::UNITS.keys, { include_blank: "–" }, aria: { label: "Unit" }, class: input_class(form.object, :unit) %>
+  <%= form.text_field :ingredient_name, list: "ingredient-names", placeholder: "Ingredient", aria: { label: "Ingredient" }, class: input_class(form.object, :ingredient) %>
+  <%= form.text_field :note, placeholder: "Note", aria: { label: "Note" }, class: "input col-span-2 sm:col-span-1" %>
+  <label class="flex items-center gap-1.5 text-sm text-muted">
+    <%= form.check_box :garnish %> Garnish
+  </label>
+  <button type="button" data-action="ingredient-lines#remove" class="button-tertiary col-start-3 min-h-9 justify-self-end px-3 text-sm sm:col-start-auto">Remove</button>
+</div>

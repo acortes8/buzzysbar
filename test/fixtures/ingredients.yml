@@ -14,3 +14,7 @@ neighbors_gin:
   logbook: neighbors
   name: Gin
   kind: spirit
+
+mint:
+  logbook: family
+  name: Mint sprig

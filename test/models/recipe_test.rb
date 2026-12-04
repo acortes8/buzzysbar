@@ -8,7 +8,7 @@ class RecipeTest < ActiveSupport::TestCase
     assert recipe.invalid?
     assert recipe.errors[:title].any?
     assert_includes recipe.errors[:drink], "can't be blank"
-    assert recipe.errors[:ingredient_section].any?
+    assert_includes recipe.errors[:recipe_ingredients], "can't be blank"
     assert recipe.errors[:instruction_section].any?
   end
 
@@ -126,5 +126,62 @@ class RecipeTest < ActiveSupport::TestCase
   test "deleting the original keeps its riffs" do
     recipes(:mai_tai_from_book).destroy!
     assert_nil recipes(:mai_tai).reload.based_on
+  end
+
+  test "ingredient lines find the recipe's logbook's ingredients by name, or add them with a guessed kind" do
+    recipe = drinks(:saturn).recipes.create!(title: "Saturn", instruction_section: "Blend", recipe_ingredients_attributes: [
+      { quantity: "1 1/4", unit: "oz", ingredient_name: " ORGEAT " },
+      { quantity: "1/2", unit: "oz", ingredient_name: "Lemon juice", note: "freshly squeezed" },
+      { quantity: "1/4", unit: "oz", ingredient_name: "lemon JUICE" },
+      { ingredient_name: "Orange twist", garnish: "1" },
+      { quantity: "", unit: "", ingredient_name: "", note: "" }
+    ])
+
+    lines = recipe.recipe_ingredients.reload
+    assert_equal [ "1 1/4 oz Orgeat", "1/2 oz Lemon juice, freshly squeezed", "1/4 oz Lemon juice", "Orange twist" ], lines.map(&:to_s)
+    assert_equal [ 0, 1, 2, 3 ], lines.map(&:position)
+    assert_equal ingredients(:orgeat), lines.first.ingredient
+    assert_equal lines[1].ingredient, lines[2].ingredient
+    assert_equal [ logbooks(:family), "juice" ], [ lines[1].ingredient.logbook, lines[1].ingredient.kind ]
+    assert lines.last.garnish?
+  end
+
+  test "an ingredient name from another logbook adds one to this logbook" do
+    recipe = drinks(:saturn).recipes.create!(title: "Saturn", instruction_section: "Blend",
+      recipe_ingredients_attributes: [ { quantity: "2", unit: "oz", ingredient_name: ingredients(:neighbors_gin).name } ])
+    assert_not_equal ingredients(:neighbors_gin), recipe.recipe_ingredients.first.ingredient
+    assert_equal logbooks(:family), recipe.recipe_ingredients.first.ingredient.logbook
+  end
+
+  test "a line needs an ingredient and a readable amount" do
+    recipe = drinks(:saturn).recipes.new(title: "Saturn", instruction_section: "Blend",
+      recipe_ingredients_attributes: [ { quantity: "a splash", ingredient_name: "" } ])
+    assert recipe.invalid?
+    assert_includes recipe.errors.full_messages, "Ingredient can't be blank"
+    assert_includes recipe.errors.full_messages, "Amount should be a number like 2, 1 1/2 or 0.75"
+  end
+
+  test "removing every line leaves a recipe without ingredients" do
+    recipe = recipes(:mai_tai)
+    recipe.ingredient_section = nil
+    recipe.recipe_ingredients_attributes = recipe.recipe_ingredients.map { |line| { id: line.id, _destroy: "1" } }
+    assert recipe.invalid?
+    assert_includes recipe.errors[:recipe_ingredients], "can't be blank"
+  end
+
+  test "builds unsaved lines from the old rich-text ingredients" do
+    recipe = recipes(:mai_tai_from_book)
+    recipe.update!(ingredient_section: "<ul><li>2 ounces aged rum</li><li>1/2 ounce orgeat, homemade</li><li>Garnish: mint sprig</li></ul>")
+    recipe.build_ingredient_lines_from_section
+
+    assert_equal [ "2 oz aged rum", "1/2 oz orgeat, homemade", "mint sprig" ], recipe.recipe_ingredients.map(&:to_s)
+    assert_equal [ false, false, true ], recipe.recipe_ingredients.map(&:garnish?)
+    assert recipe.recipe_ingredients.all?(&:new_record?)
+  end
+
+  test "deleting a recipe deletes its lines but not their ingredients" do
+    recipes(:mai_tai).destroy!
+    assert_not RecipeIngredient.exists?(recipe_id: recipes(:mai_tai).id)
+    assert Ingredient.exists?(ingredients(:mint).id)
   end
 end
