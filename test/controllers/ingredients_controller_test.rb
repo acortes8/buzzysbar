@@ -12,7 +12,7 @@ class IngredientsControllerTest < ActionDispatch::IntegrationTest
 
   test "should update ingredient" do
     patch ingredient_url(ingredients(:orgeat)), params: { ingredient: { name: "Orgeat (almond syrup)", kind: "syrup", keeps_for_days: "10" } }
-    assert_redirected_to home_bar_url
+    assert_redirected_to home_bar_url(anchor: dom_id(ingredients(:orgeat)))
     assert_equal [ "Orgeat (almond syrup)", 10 ], ingredients(:orgeat).reload.values_at(:name, :keeps_for_days)
   end
 
@@ -30,5 +30,10 @@ class IngredientsControllerTest < ActionDispatch::IntegrationTest
     end
     assert_redirected_to edit_ingredient_url(ingredients(:orgeat))
     assert_equal "Can't be deleted while it has bottles", flash[:alert]
+  end
+
+  test "should mark an ingredient always on hand" do
+    patch ingredient_url(ingredients(:mint)), params: { ingredient: { on_hand: true } }
+    assert ingredients(:mint).reload.on_hand?
   end
 end

@@ -12,6 +12,7 @@
     </div>
     <div class="actions">
       <%= link_to "Add a bottle", new_bottle_path, class: "button-secondary" %>
+      <%= link_to "What can we make?", tonight_home_bar_path, class: "button-primary" %>
     </div>
   </div>
 
@@ -36,11 +37,20 @@
   <% if @other_ingredients.any? %>
     <section class="space-y-3" id="other_ingredients">
       <h2 class="section-title">In recipes, not in the home bar</h2>
-      <p class="flex flex-wrap gap-2">
+      <p class="text-muted">Mark staples we always have, like lime juice or sugar, so recipes that use them can be made.</p>
+      <ul class="card divide-y divide-line p-0">
         <% @other_ingredients.each do |ingredient| %>
-          <%= link_to ingredient.name, edit_ingredient_path(ingredient), class: "tag hover:text-cream" %>
+          <li id="<%= dom_id ingredient %>" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-3">
+            <span class="flex flex-wrap items-center gap-2">
+              <%= link_to ingredient.name, edit_ingredient_path(ingredient), class: "font-semibold text-cream hover:text-accent" %>
+              <% if ingredient.on_hand? %><span class="tag tag-home text-xs">Always on hand</span><% end %>
+            </span>
+            <%= button_to ingredient.on_hand? ? "Not always on hand" : "Always on hand", ingredient, method: :patch,
+              params: { ingredient: { on_hand: !ingredient.on_hand? } }, class: "button-tertiary min-h-8 px-3 text-sm",
+              aria: { label: "#{ingredient.on_hand? ? "Not always" : "Always"} on hand: #{ingredient.name}" } %>
+          </li>
         <% end %>
-      </p>
+      </ul>
     </section>
   <% end %>
 </div>

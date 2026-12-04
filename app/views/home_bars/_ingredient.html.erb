@@ -2,7 +2,7 @@
 <% open_bottles, finished_bottles = ingredient.bottles.sort_by(&:created_at).partition { |bottle| !bottle.finished? } %>
 <li id="<%= dom_id ingredient %>" class="space-y-2 px-6 py-4">
   <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-    <h3 class="text-lg font-bold"><%= ingredient.name %></h3>
+    <h3 class="flex flex-wrap items-center gap-2 text-lg font-bold"><%= ingredient.name %><% if ingredient.on_hand? %> <span class="tag tag-home text-xs font-normal">Always on hand</span><% end %></h3>
     <div class="actions">
       <%= link_to "Add a bottle", new_bottle_path(ingredient_id: ingredient), class: "button-secondary min-h-9 px-4 text-sm", aria: { label: "Add a bottle of #{ingredient.name}" } %>
       <%= link_to "Edit", edit_ingredient_path(ingredient), class: "button-tertiary min-h-9 px-4 text-sm", aria: { label: "Edit #{ingredient.name}" } %>

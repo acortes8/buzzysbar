@@ -13,7 +13,9 @@ Rails.application.routes.draw do
   resources :passwords, param: :token
   resources :recipes
   resources :books, only: %i[ index show edit update destroy ]
-  resource :home_bar, only: :show
+  resource :home_bar, only: :show do
+    get :tonight
+  end
   resources :bottles, only: %i[ new create edit update destroy ]
   resources :ingredients, only: %i[ edit update destroy ]
   resources :cocktails, only: %i[ index show ]

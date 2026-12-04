@@ -1,0 +1,61 @@
+<% content_for :title, "What can we make tonight?" %>
+
+<div class="space-y-8">
+  <%= link_to "← Home bar", home_bar_path, class: "text-sm text-muted hover:text-cream" %>
+
+  <div>
+    <h1 class="page-title">What can we make tonight?</h1>
+    <p class="mt-1 text-muted">From open bottles that aren't past it, plus what's always on hand. Garnishes don't count.</p>
+  </div>
+
+  <section class="space-y-3" id="makeable">
+    <h2 class="section-title">Ready to make</h2>
+    <% if @home_bar.makeable.any? %>
+      <ul class="card divide-y divide-line p-0">
+        <% @home_bar.makeable.each do |recipe| %>
+          <li class="relative flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-6 py-4 hover:bg-lagoon-700/50">
+            <%= link_to recipe.title, recipe, class: "text-lg font-bold text-cream after:absolute after:inset-0 hover:text-accent" %>
+            <span class="text-sm text-muted"><%= recipe.drink.name %></span>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="card text-muted">Nothing yet. Add bottles to the home bar, or mark staples like lime juice as always on hand.</p>
+    <% end %>
+  </section>
+
+  <% if @home_bar.missing_one.any? %>
+    <section class="space-y-3" id="missing_one">
+      <h2 class="section-title">Missing one thing</h2>
+      <ul class="card divide-y divide-line p-0">
+        <% @home_bar.missing_one.each do |suggestion| %>
+          <li class="relative flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-6 py-4 hover:bg-lagoon-700/50">
+            <%= link_to suggestion.recipe.title, suggestion.recipe, class: "text-lg font-bold text-cream after:absolute after:inset-0 hover:text-accent" %>
+            <span class="text-sm text-muted">needs <span class="text-clay"><%= suggestion.missing.first.name %></span></span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if @home_bar.buy_next.any? %>
+    <section class="space-y-3" id="buy_next">
+      <h2 class="section-title">Buy this next</h2>
+      <ol class="space-y-3">
+        <% @home_bar.buy_next.each do |purchase| %>
+          <li class="card flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <span class="text-lg font-bold"><%= purchase.ingredient.name %></span>
+            <span class="text-sm text-muted">makes <%= pluralize(purchase.recipes.size, "more recipe") %>: <%= purchase.recipes.map(&:title).to_sentence %></span>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+
+  <% if (count = @home_bar.recipes_without_lines_count).positive? %>
+    <p class="text-sm text-muted">
+      <%= count == 1 ? "1 recipe still has only old-style ingredients, so it isn't" : "#{count} recipes still have only old-style ingredients, so they aren't" %>
+      included. Editing a recipe fills in its lines.
+    </p>
+  <% end %>
+</div>

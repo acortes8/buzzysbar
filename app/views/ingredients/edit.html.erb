@@ -43,6 +43,11 @@
         <p class="hint">For example, about 14 for orgeat, 30 for rich simple syrup. Blank if it doesn't go off.</p>
       </div>
 
+      <div class="mb-6 flex items-start gap-2">
+        <%= form.check_box :on_hand %>
+        <%= form.label :on_hand, "Always on hand (a staple like lime juice or sugar), so recipes can use it without a bottle" %>
+      </div>
+
       <div class="actions">
         <%= form.submit class: "button-primary" %>
       </div>
