@@ -1,7 +1,7 @@
 # Recipes from before ingredient lines kept their ingredients as rich text.
 # This reads each item of that text into a line, the same way the recipe form
-# reads a typed line ("1 1/4 ounces gin, chilled"). The old text stays in
-# action_text_rich_texts for now, in case a line needs checking against it.
+# reads a typed line ("1 1/4 ounces gin, chilled"). DeleteOldRecipeIngredientText
+# deleted the old text once the lines were checked.
 class ConvertOldRecipeIngredients < ActiveRecord::Migration[8.1]
   def up
     Recipe.where.missing(:recipe_ingredients).find_each do |recipe|
