@@ -10,6 +10,15 @@ class DrinkLogTest < ActiveSupport::TestCase
     assert_includes log.errors[:drink_name], "can't be blank"
   end
 
+  test "logging takes the drink and the bar off the wishlist" do
+    drinks(:saturn).update!(want_to_try: true)
+    place = logbooks(:family).places.create!(name: "Lost Lake", want_to_try: true)
+
+    assert DrinkLog.new(logbook: logbooks(:family), place_name: "Lost Lake", drink_name: "Saturn").save
+    assert_not drinks(:saturn).reload.want_to_try?
+    assert_not place.reload.want_to_try?
+  end
+
   test "defaults to today" do
     assert_equal Date.current, DrinkLog.new.occurred_on
   end

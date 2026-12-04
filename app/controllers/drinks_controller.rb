@@ -72,6 +72,6 @@ class DrinksController < ApplicationController
     # Only allow a list of trusted parameters through. Demo visitors are
     # anonymous, so they can't publish anything.
     def drink_params
-      params.expect(drink: demo? ? [ :name, :description ] : [ :name, :description, :published ])
+      params.expect(drink: demo? ? [ :name, :description, :want_to_try, :wishlist_note ] : [ :name, :description, :want_to_try, :wishlist_note, :published ])
     end
 end

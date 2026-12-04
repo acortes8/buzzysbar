@@ -17,6 +17,11 @@ Rails.application.routes.draw do
     get :tonight
   end
   resource :stats, only: :show
+  resource :wishlist, only: :show
+  namespace :wishlist do
+    resources :drinks, only: %i[ create destroy ]
+    resources :places, only: %i[ create destroy ]
+  end
   resources :bottles, only: %i[ new create edit update destroy ]
   resources :ingredients, only: %i[ edit update destroy ]
   resources :cocktails, only: %i[ index show ]
