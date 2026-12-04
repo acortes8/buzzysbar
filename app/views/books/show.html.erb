@@ -24,12 +24,20 @@
     </div>
   </header>
 
-  <ul id="recipes" class="card divide-y divide-line p-0">
-    <% @book.recipes.includes(:drink).sort_by { |recipe| [ recipe.page || Float::INFINITY, recipe.title ] }.each do |recipe| %>
-      <li class="relative flex items-baseline justify-between gap-3 px-6 py-4 hover:bg-lagoon-700/50">
-        <%= link_to recipe.title, recipe, class: "text-lg font-bold text-cream after:absolute after:inset-0 hover:text-accent" %>
-        <% if recipe.page %><span class="text-sm text-muted">page <%= recipe.page %></span><% end %>
-      </li>
-    <% end %>
-  </ul>
+  <% [ [ "untried_recipes", "Not made yet", @untried_recipes ], [ "tried_recipes", "Made", @tried_recipes ] ].each do |id, heading, recipes| %>
+    <% next if recipes.empty? %>
+    <section id="<%= id %>" class="space-y-3">
+      <h2 class="section-title"><%= heading %></h2>
+      <ul class="card divide-y divide-line p-0">
+        <% recipes.each do |recipe| %>
+          <li class="relative flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-6 py-4 hover:bg-lagoon-700/50">
+            <%= link_to recipe.title, recipe, class: "text-lg font-bold text-cream after:absolute after:inset-0 hover:text-accent" %>
+            <span class="text-sm text-muted">
+              <%= [ ("page #{recipe.page}" if recipe.page), ("made #{pluralize(recipe.tastings.size, "time")}" if recipe.tried?) ].compact.join(" · ") %>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
 </div>

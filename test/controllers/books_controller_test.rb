@@ -13,10 +13,21 @@ class BooksControllerTest < ActionDispatch::IntegrationTest
     assert_select "#books a", text: books(:neighbors_book).title, count: 0
   end
 
-  test "should show book with its recipes" do
+  test "should show book with the recipes we haven't made yet first" do
     get book_url(@book)
     assert_response :success
-    assert_select "#recipes a[href=?]", recipe_path(recipes(:mai_tai_from_book))
+    assert_select "#untried_recipes a[href=?]", recipe_path(recipes(:mai_tai_from_book))
+    assert_select "#tried_recipes", count: 0
+
+    tastings(:mai_tai_at_tiki_night).update!(recipe: recipes(:mai_tai_from_book))
+    get book_url(@book)
+    assert_select "#untried_recipes", count: 0
+    assert_select "#tried_recipes li", text: /Smuggler's Cove Mai Tai.*page 112 · made 1 time/m
+  end
+
+  test "the index says how many of a book's recipes we've made" do
+    get books_url
+    assert_select "#books li", text: /1 recipe, 0 made/
   end
 
   test "should update book" do

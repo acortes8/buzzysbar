@@ -5,11 +5,13 @@ class BooksController < ApplicationController
 
   # GET /books
   def index
-    @books = Current.logbook.books.includes(:recipes).order(:title)
+    @books = Current.logbook.books.includes(recipes: :tastings).order(:title)
   end
 
-  # GET /books/1
+  # GET /books/1. Recipes we haven't made yet come first, in page order.
   def show
+    recipes = @book.recipes.includes(:tastings).sort_by { |recipe| [ recipe.page || Float::INFINITY, recipe.title ] }
+    @tried_recipes, @untried_recipes = recipes.partition(&:tried?)
   end
 
   # GET /books/1/edit

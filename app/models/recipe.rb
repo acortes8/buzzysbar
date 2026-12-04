@@ -68,6 +68,11 @@ class Recipe < ApplicationRecord
     recipe_ingredients.reject(&:marked_for_destruction?)
   end
 
+  # Made at least once: a tasting used this recipe.
+  def tried?
+    tastings.any?
+  end
+
   def publishable?
     source.present? && !source_book?
   end
