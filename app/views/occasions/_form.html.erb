@@ -13,7 +13,7 @@
 
   <div class="mb-6">
     <%= form.label :place_name, "Place", class: "field-label" %>
-    <%= form.text_field :place_name, list: "place-names", autocomplete: "off", placeholder: "Bar name, or Home", class: input_class(occasion, :place) %>
+    <%= autocomplete_field form, :place_name, list: "place-names", placeholder: "Bar name, or Home", class: input_class(occasion, :place) %>
     <datalist id="place-names">
       <% Current.logbook.places.order(:name).pluck(:name).each do |name| %>
         <option value="<%= name %>"></option>

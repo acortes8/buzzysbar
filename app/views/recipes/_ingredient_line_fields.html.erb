@@ -3,7 +3,7 @@
   <%= form.hidden_field :_destroy %>
   <%= form.text_field :quantity, placeholder: "Amount", aria: { label: "Amount" }, inputmode: "decimal", class: input_class(form.object, :quantity) %>
   <%= form.select :unit, RecipeIngredient::UNITS.keys, { include_blank: "–" }, aria: { label: "Unit" }, class: input_class(form.object, :unit) %>
-  <%= form.text_field :ingredient_name, list: "ingredient-names", placeholder: "Ingredient", aria: { label: "Ingredient" }, class: input_class(form.object, :ingredient) %>
+  <%= autocomplete_field form, :ingredient_name, list: "ingredient-names", placeholder: "Ingredient", aria: { label: "Ingredient" }, class: input_class(form.object, :ingredient) %>
   <%= form.text_field :note, placeholder: "Note", aria: { label: "Note" }, class: "input col-span-2 sm:col-span-1" %>
   <label class="flex items-center gap-1.5 text-sm text-muted">
     <%= form.check_box :garnish %> Garnish

@@ -13,7 +13,7 @@
 
   <div class="mb-6">
     <%= form.label :ingredient_name, "Ingredient", class: "field-label" %>
-    <%= form.text_field :ingredient_name, list: "ingredient-names", placeholder: "e.g. Aged Jamaican rum", class: input_class(bottle, :ingredient) %>
+    <%= autocomplete_field form, :ingredient_name, list: "ingredient-names", placeholder: "e.g. Aged Jamaican rum", class: input_class(bottle, :ingredient) %>
     <datalist id="ingredient-names">
       <% Current.logbook.ingredients.order(:name).each do |ingredient| %>
         <option value="<%= ingredient.name %>">

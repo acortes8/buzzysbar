@@ -20,7 +20,7 @@
 
     <div class="mb-6">
       <%= form.label :drink_name, "Drink", class: "field-label" %>
-      <%= form.text_field :drink_name, list: "drink-names", autocomplete: "off", autofocus: true, placeholder: "Mai Tai", class: input_class(@log, :drink_name, "text-lg py-3") %>
+      <%= autocomplete_field form, :drink_name, list: "drink-names", autofocus: true, placeholder: "Mai Tai", class: input_class(@log, :drink_name, "text-lg py-3") %>
       <datalist id="drink-names">
         <% Current.logbook.drinks.order(:name).pluck(:name).each do |name| %>
           <option value="<%= name %>"></option>
@@ -30,7 +30,7 @@
 
     <div class="mb-6">
       <%= form.label :place_name, "Where", class: "field-label" %>
-      <%= form.text_field :place_name, list: "place-names", autocomplete: "off", placeholder: "Bar name, or Home", class: input_class(@log, :place_name, "text-lg py-3") %>
+      <%= autocomplete_field form, :place_name, list: "place-names", placeholder: "Bar name, or Home", class: input_class(@log, :place_name, "text-lg py-3") %>
       <datalist id="place-names">
         <% Current.logbook.places.order(:name).pluck(:name).each do |name| %>
           <option value="<%= name %>"></option>
