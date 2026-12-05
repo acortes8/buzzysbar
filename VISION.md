@@ -1,6 +1,6 @@
 # Buzzy's Bar: vision
 
-*Agreed 2026-10-30. This replaces the original curator/member spec in `README.md`.*
+*Agreed 2026-10-30. This replaces the original curator/member spec in `README.md`. All six phases of the roadmap were built by December 2026; what's next is under [Open questions](#open-questions).*
 
 ## In one line
 
@@ -68,7 +68,7 @@ This is an ongoing hobby. Each phase should be usable on its own.
 3. **Public sharing.** Visibility settings plus public pages for chosen bar reviews, rankings and photos.
 4. **Recipe library.** Recipes with sources (book and page, bartender), and riffs linked to the recipe they're based on.
 5. **Home bar.** Bottles, syrups with freshness dates, and "what can we make." *(Built December 2026.)*
-6. **Extras.** Rankings and comparisons, stats, a map and "passport" of bars, a wishlist of bars and drinks, and "drinks from this book we haven't tried yet."
+6. **Extras.** Rankings and comparisons, stats, a map and "passport" of bars, a wishlist of bars and drinks, and "drinks from this book we haven't tried yet." *(Built December 2026.)*
 
 ## What happens to the current code
 
@@ -91,9 +91,12 @@ This is an ongoing hobby. Each phase should be usable on its own.
 - **Recipe ingredients:** structured lines (amount, unit, ingredient, note, garnish), each pointing to an `Ingredient` in the logbook, so the home bar can match recipes to bottles. *(phase 5)*
 - **Ingredient categories:** flat for now. "Aged Jamaican rum" and "aged rum" are separate ingredients; a hierarchy (any aged rum counts) can come later if it's missed. *(phase 5)*
 - **Home bars:** one per logbook. *(phase 5)*
+- **Homes:** as many as we need. A home is any Place that isn't a bar, such as someone's place where we had drinks, so different family members' homes are separate Places. *(2026-12-04)*
+- **Locations on the map:** bars only. A home's location is someone's address, so homes never keep one. *(phase 6)*
+- **The wishlist:** drinks and places flagged "want to try", shared by the whole logbook, and cleared automatically once we've logged the drink or visited the place. *(phase 6)*
 - **Old `/beverages` links** redirect to the public `/cocktails` pages (a `/beverages/:id` link goes to `/cocktails/:id`), since those links were public. *(2026-11-13)*
 
 ## Open questions
 
-- Is "home" one Place per household, or can there be several, such as different family members' homes?
-- Does someone without an account ever need to see the private side, for example through a share link to one occasion?
+- **Requesting an account.** Accounts are invite-only today. An idea under consideration: a sign-up form where someone requests an account, and a page only Alejandro can see to approve or decline each request, so the group stays in control of who joins. This would revisit "public sign-up" under *Dropped* above. Undecided.
+- Does someone without an account ever need to see the private side, for example through a share link to one occasion? Undecided; account requests might cover it.
