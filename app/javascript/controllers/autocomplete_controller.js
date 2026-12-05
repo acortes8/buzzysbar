@@ -8,7 +8,7 @@ import { Controller } from "@hotwired/stimulus"
 // typed first; tapping one fills the field, and a new name is just typed.
 export default class extends Controller {
   static targets = [ "input" ]
-  static values = { limit: { type: Number, default: 8 } }
+  static values = { limit: { type: Number, default: 50 } }
 
   connect() {
     this.listId = this.inputTarget.getAttribute("list") || this.inputTarget.dataset.autocompleteList
@@ -21,7 +21,7 @@ export default class extends Controller {
     this.menu.id = `${this.inputTarget.id || this.listId}-suggestions`
     this.menu.setAttribute("role", "listbox")
     this.menu.hidden = true
-    this.menu.className = "absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-xl border border-line-strong bg-lagoon-800 py-1 shadow-xl shadow-black/40"
+    this.menu.className = "absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto overscroll-contain rounded-xl border border-line-strong bg-lagoon-800 py-1 shadow-xl shadow-black/40"
     this.element.append(this.menu)
 
     this.inputTarget.setAttribute("role", "combobox")
@@ -77,9 +77,10 @@ export default class extends Controller {
     option.setAttribute("aria-selected", "false")
     option.className = "flex min-h-11 cursor-pointer items-center px-4 text-cream hover:bg-lagoon-700 aria-selected:bg-lagoon-700"
     option.textContent = name
-    // pointerdown, not click, so the field keeps focus and doesn't close the list first.
-    option.addEventListener("pointerdown", (event) => {
-      event.preventDefault()
+    // Picked on click, which a swipe to scroll the list never sends. Touching
+    // an option mustn't move focus off the field, or the list would close first.
+    option.addEventListener("pointerdown", (event) => event.preventDefault())
+    option.addEventListener("click", () => {
       this.choose(name)
     })
     return option
