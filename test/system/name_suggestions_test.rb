@@ -45,7 +45,7 @@ class NameSuggestionsTest < ApplicationSystemTestCase
 
   private
     def pick(name)
-      find("[role=option]", text: name, exact_text: true).execute_script("this.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }))")
+      find("[role=option]", text: name, exact_text: true).execute_script("this.click()")
     end
 
     def key(field, name)
