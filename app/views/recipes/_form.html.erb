@@ -18,7 +18,7 @@
 
   <div class="mb-6">
     <%= form.label :drink_name, "Drink", class: "field-label" %>
-    <%= form.text_field :drink_name, list: "drink-names", placeholder: "e.g. Hurricane", class: input_class(recipe, :drink) %>
+    <%= autocomplete_field form, :drink_name, list: "drink-names", placeholder: "e.g. Hurricane", class: input_class(recipe, :drink) %>
     <datalist id="drink-names">
       <% Current.logbook.drinks.order(:name).each do |drink| %>
         <option value="<%= drink.name %>"></option>
@@ -34,7 +34,7 @@
     <div data-recipe-source-target="details" data-sources="book" class="flex flex-wrap gap-3">
       <div class="flex-1 min-w-48">
         <%= form.label :book_title, "Book", class: "field-label mt-3 block" %>
-        <%= form.text_field :book_title, list: "book-titles", class: input_class(recipe, :book) %>
+        <%= autocomplete_field form, :book_title, list: "book-titles", class: input_class(recipe, :book) %>
         <datalist id="book-titles">
           <% Current.logbook.books.order(:title).each do |book| %>
             <option value="<%= book.title %>"></option>
