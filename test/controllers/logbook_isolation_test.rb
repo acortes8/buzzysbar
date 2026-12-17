@@ -89,17 +89,12 @@ class LogbookIsolationTest < ActionDispatch::IntegrationTest
 
   test "an occasion's place name only finds places in this logbook" do
     assert_difference("logbooks(:family).places.count") do
-      post occasions_url, params: { occasion: { place_name: places(:neighbors_bar).name, occurred_on: "2026-10-30" } }
+      patch occasion_url(occasions(:tiki_night)), params: { occasion: { place_name: places(:neighbors_bar).name } }
     end
-    assert_not_equal places(:neighbors_bar), Occasion.last.place
+    assert_not_equal places(:neighbors_bar), occasions(:tiki_night).reload.place
   end
 
   test "can't link another logbook's records by id" do
-    assert_no_difference("Occasion.count") do
-      post occasions_url, params: { occasion: { place_id: places(:neighbors_bar).id, occurred_on: "2026-10-30" } }
-    end
-    assert_response :unprocessable_entity
-
     patch occasion_url(occasions(:tiki_night)), params: { occasion: { person_ids: [ people(:neighbor).id ] } }
     assert_response :unprocessable_entity
     assert_not_includes occasions(:tiki_night).reload.people, people(:neighbor)

@@ -92,6 +92,7 @@ This is an ongoing hobby. Each phase should be usable on its own.
 - **Ingredient categories:** flat for now. "Aged Jamaican rum" and "aged rum" are separate ingredients; a hierarchy (any aged rum counts) can come later if it's missed. *(phase 5)*
 - **Home bars:** one per logbook. *(phase 5)*
 - **Homes:** as many as we need. A home is any Place that isn't a bar, such as someone's place where we had drinks, so different family members' homes are separate Places. *(2026-12-04)*
+- **Starting an occasion:** only by logging a drink. Nobody starts an occasion without one, so a separate "New occasion" form was just a second, confusing way in. The log form picks the occasion already logged that night, and "tonight" runs until 5 AM. *(2026-12-17)*
 - **Locations on the map:** bars only. A home's location is someone's address, so homes never keep one. *(phase 6)*
 - **The wishlist:** drinks and places flagged "want to try", shared by the whole logbook, and cleared automatically once we've logged the drink or visited the place. *(phase 6)*
 - **Old `/beverages` links** redirect to the public `/cocktails` pages (a `/beverages/:id` link goes to `/cocktails/:id`), since those links were public. *(2026-11-13)*

@@ -19,8 +19,63 @@ class DrinkLogTest < ActiveSupport::TestCase
     assert_not place.reload.want_to_try?
   end
 
-  test "defaults to today" do
-    assert_equal Date.current, DrinkLog.new.occurred_on
+  test "defaults to tonight, which runs until 5 AM" do
+    travel_to Time.zone.local(2026, 12, 17, 4, 59) do
+      assert_equal Date.new(2026, 12, 16), DrinkLog.new.occurred_on
+    end
+    travel_to Time.zone.local(2026, 12, 17, 5, 0) do
+      assert_equal Date.new(2026, 12, 17), DrinkLog.new.occurred_on
+    end
+  end
+
+  test "picks the occasion logged to most recently that night, and who came" do
+    later = logbooks(:family).occasions.create!(place: places(:home), occurred_on: occasions(:tiki_night).occurred_on, people: [ people(:guest) ])
+    later.tastings.create!(drink: drinks(:saturn))
+
+    log = DrinkLog.new(logbook: logbooks(:family), occurred_on: later.occurred_on, person_ids: [ people(:one).id ]).choose_occasion
+    assert_equal later, log.occasion
+    assert_equal [ people(:one).id, people(:guest).id ], log.person_ids
+    assert_equal [ later, occasions(:tiki_night) ], log.occasions_that_night
+  end
+
+  test "picks the occasion at the place named" do
+    log = DrinkLog.new(logbook: logbooks(:family), occurred_on: occasions(:tiki_night).occurred_on, place_name: "the tiki hut").choose_occasion
+    assert_equal occasions(:tiki_night), log.occasion
+  end
+
+  test "picks a new place when nothing was logged that night" do
+    log = DrinkLog.new(logbook: logbooks(:family), occurred_on: Date.new(2026, 10, 2)).choose_occasion
+    assert_equal DrinkLog::NEW_PLACE, log.occasion_id
+    assert_nil log.occasion
+  end
+
+  test "logs to the chosen occasion without a place name" do
+    log = DrinkLog.new(logbook: logbooks(:family), occasion_id: occasions(:tiki_night).id.to_s, drink_name: "Saturn", occurred_on: Date.new(2026, 12, 1))
+
+    assert_no_difference [ "Occasion.count", "Place.count" ] do
+      assert log.save
+    end
+    assert_equal occasions(:tiki_night), log.tasting.occasion
+  end
+
+  test "somewhere else starts another occasion the same night" do
+    log = DrinkLog.new(logbook: logbooks(:family), occasion_id: DrinkLog::NEW_PLACE, place_name: "Lost Lake", drink_name: "Saturn",
+      occurred_on: occasions(:tiki_night).occurred_on)
+
+    assert_difference("Occasion.count") { assert log.save }
+    assert_equal "Lost Lake", log.tasting.occasion.place.name
+  end
+
+  test "needs a place name for somewhere else" do
+    log = DrinkLog.new(logbook: logbooks(:family), occasion_id: DrinkLog::NEW_PLACE, drink_name: "Saturn")
+    assert_not log.save
+    assert_includes log.errors[:place_name], "can't be blank"
+  end
+
+  test "can't log to another logbook's occasion" do
+    log = DrinkLog.new(logbook: logbooks(:family), occasion_id: occasions(:neighbors_night).id.to_s, drink_name: "Saturn")
+    assert_no_difference("Tasting.count") { assert_not log.save }
+    assert_includes log.errors[:occasion_id], "isn't in this logbook"
   end
 
   test "creates the place, drink, and occasion when they're new" do
@@ -31,6 +86,18 @@ class DrinkLogTest < ActiveSupport::TestCase
     end
     assert log.tasting.occasion.place.bar?
     assert_equal Date.current, log.tasting.occasion.occurred_on
+  end
+
+  test "a new place can be a home" do
+    log = DrinkLog.new(logbook: logbooks(:family), place_name: "Grandma's house", place_kind: "home", drink_name: "Zombie")
+    assert log.save
+    assert log.tasting.occasion.place.home?
+  end
+
+  test "the kind doesn't change an existing place" do
+    log = DrinkLog.new(logbook: logbooks(:family), place_name: places(:home).name, place_kind: "bar", drink_name: "Zombie")
+    assert log.save
+    assert places(:home).reload.home?
   end
 
   test "reuses existing names regardless of case and spacing" do
@@ -78,10 +145,10 @@ class DrinkLogTest < ActiveSupport::TestCase
     assert_includes log.errors[:base], "Photo must be a JPEG, PNG, GIF, WebP, or HEIC image"
   end
 
-  test "for_occasion starts from the occasion's place, date, and people" do
+  test "for_occasion starts from the occasion, its date, and its people" do
     log = DrinkLog.for_occasion(occasions(:tiki_night))
     assert_equal logbooks(:family), log.logbook
-    assert_equal "The Tiki Hut", log.place_name
+    assert_equal occasions(:tiki_night), log.occasion
     assert_equal occasions(:tiki_night).occurred_on, log.occurred_on
     assert_equal [ people(:one).id ], log.person_ids
   end

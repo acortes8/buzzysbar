@@ -1,9 +1,0 @@
-<% content_for :title, "New occasion" %>
-
-<div class="mx-auto max-w-2xl space-y-6">
-  <%= link_to "← All occasions", occasions_path, class: "text-sm text-muted hover:text-cream" %>
-  <h1 class="page-title">New occasion</h1>
-  <div class="card">
-    <%= render "form", occasion: @occasion %>
-  </div>
-</div>

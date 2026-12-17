@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   resources :drinks
   resource :log, only: %i[ new create ]
-  resources :occasions do
+  resources :occasions, except: %i[ new create ] do
     resources :tastings, only: %i[ edit update destroy ]
     resources :photos, only: %i[ create update destroy ], module: :occasions
   end
