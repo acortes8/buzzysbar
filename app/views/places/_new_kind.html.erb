@@ -1,0 +1,9 @@
+<%# Bar or home, for when the place name typed is a new place. %>
+<div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
+  <span class="mr-1">A new name adds the place, as a</span>
+  <% Place.kinds.each_key do |kind| %>
+    <%= form.label "place_kind_#{kind}", class: "chip min-h-9 px-3" do %>
+      <%= form.radio_button :place_kind, kind, checked: kind == (chosen.presence || "bar"), class: "sr-only" %> <%= kind.humanize %>
+    <% end %>
+  <% end %>
+</div>

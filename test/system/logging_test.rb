@@ -15,6 +15,39 @@ class LoggingTest < ApplicationSystemTestCase
     assert_selector "h3", text: "Zombie"
   end
 
+  test "the next drink of the night goes to tonight's occasion" do
+    logbooks(:family).occasions.create!(place: places(:bar), occurred_on: DrinkLog.tonight)
+
+    press "Log a drink"
+    assert_selector "label.choice", text: "The Tiki Hut"
+    assert_no_field "Place name"
+    enter "Drink", with: "Saturn"
+    press "Log it"
+
+    assert_text "Saturn logged at The Tiki Hut."
+  end
+
+  test "a second bar the same night, and another night's occasions" do
+    logbooks(:family).occasions.create!(place: places(:bar), occurred_on: DrinkLog.tonight)
+
+    press "Log a drink"
+    find("label.choice", text: "Somewhere else").execute_script("this.click()")
+    enter "Drink", with: "Zombie"
+    enter "Place name", with: "Lost Lake"
+    press "Log it"
+    assert_text "Zombie logged at Lost Lake."
+
+    press "Log a drink"
+    assert_selector "label.choice", text: "Lost Lake"
+    find("summary", text: "Date, who came").execute_script("this.click()")
+    enter "Date", with: "2026-10-02"
+    assert_no_selector "label.choice"
+    assert_field "Where"
+    enter "Date", with: occasions(:tiki_night).occurred_on.iso8601
+    assert_selector "label.choice", text: "The Tiki Hut"
+    assert_no_selector "label.choice", text: "Lost Lake"
+  end
+
   test "logging another drink at the same occasion, then rating it" do
     visit occasion_url(occasions(:tiki_night))
     press "Log another drink"

@@ -5,7 +5,8 @@
 
   <div class="card">
 
-  <%= form_with(model: @log, url: log_path, class: "contents") do |form| %>
+  <%= form_with(model: @log, url: log_path, class: "contents",
+        data: { controller: "log-form", log_form_url_value: new_log_path, log_form_person_ids_value: [ Current.user.person&.id ].compact }) do |form| %>
     <% if @log.errors.any? %>
       <div id="error_explanation" class="error-explanation">
         <h2><%= pluralize(@log.errors.count, "error") %> prohibited this drink from being logged:</h2>
@@ -28,30 +29,56 @@
       </datalist>
     </div>
 
-    <div class="mb-6">
-      <%= form.label :place_name, "Where", class: "field-label" %>
-      <%= autocomplete_field form, :place_name, list: "place-names", placeholder: "Bar name, or Home", class: input_class(@log, :place_name, "text-lg py-3") %>
-      <datalist id="place-names">
-        <% Current.logbook.places.order(:name).pluck(:name).each do |name| %>
-          <option value="<%= name %>"></option>
-        <% end %>
-      </datalist>
-      <p class="hint">A new name adds a new bar.</p>
-    </div>
+    <%# Reloaded for another date (log_form_controller.js). %>
+    <%= turbo_frame_tag "log_where", class: "mb-6 block", data: { log_form_target: "where", action: "turbo:frame-load->log-form#pick" } do %>
+      <% if @log.occasions_that_night.any? %>
+        <fieldset>
+          <legend class="field-label">Where</legend>
+          <div class="mt-2 space-y-2">
+            <% @log.occasions_that_night.each do |occasion| %>
+              <%= form.label :occasion_id, value: occasion.id, class: "choice" do %>
+                <%= form.radio_button :occasion_id, occasion.id, class: "sr-only", data: { occasion: true, person_ids: occasion.person_ids, action: "log-form#pick" } %>
+                <span class="font-semibold"><%= occasion.place.name %></span>
+                <% if occasion.people.any? %>
+                  <span class="text-sm text-muted"><%= occasion.people.map(&:name).sort.to_sentence %></span>
+                <% end %>
+              <% end %>
+            <% end %>
+            <%= form.label :occasion_id, value: DrinkLog::NEW_PLACE, class: "choice" do %>
+              <%= form.radio_button :occasion_id, DrinkLog::NEW_PLACE, class: "sr-only", data: { action: "log-form#pick" } %>
+              <span class="font-semibold">Somewhere else</span>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+
+      <%# Hidden by CSS while one of that night's occasions is picked (.log-new-place). %>
+      <div class="log-new-place <%= "mt-4" if @log.occasions_that_night.any? %>">
+        <%= form.label :place_name, @log.occasions_that_night.any? ? "Place name" : "Where", class: "field-label" %>
+        <%= autocomplete_field form, :place_name, list: "place-names", placeholder: "Bar name, or Home", class: input_class(@log, :place_name, "text-lg py-3") %>
+        <datalist id="place-names">
+          <% Current.logbook.places.order(:name).pluck(:name).each do |name| %>
+            <option value="<%= name %>"></option>
+          <% end %>
+        </datalist>
+        <%= render "places/new_kind", form:, chosen: @log.place_kind %>
+      </div>
+    <% end %>
 
     <details class="mb-6" <%= "open" if @log.errors.any? %>>
       <summary class="flex min-h-11 cursor-pointer items-center font-medium text-muted hover:text-cream">Date, who came, notes, photo</summary>
 
       <div class="mb-6">
         <%= form.label :occurred_on, "Date", class: "field-label" %>
-        <%= form.date_field :occurred_on, class: "input" %>
+        <%= form.date_field :occurred_on, class: "input", data: { log_form_target: "date", action: "log-form#reload" } %>
+        <p class="hint">Before 5 AM counts as the night before.</p>
       </div>
 
       <fieldset class="mb-6">
         <legend class="field-label">Who came</legend>
         <div class="mt-2 flex flex-wrap gap-2">
           <%= form.collection_check_boxes :person_ids, Current.logbook.people.order(:name), :id, :name do |b| %>
-            <%= b.label(class: "chip") { b.check_box(class: "sr-only") + b.text } %>
+            <%= b.label(class: "chip") { b.check_box(class: "sr-only", data: { log_form_target: "person" }) + b.text } %>
           <% end %>
         </div>
       </fieldset>

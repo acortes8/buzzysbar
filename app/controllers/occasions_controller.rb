@@ -12,28 +12,11 @@ class OccasionsController < ApplicationController
   def show
   end
 
-  # GET /occasions/new
-  def new
-    @occasion = Current.logbook.occasions.new
-  end
+  # Occasions start when the first drink there is logged (LogsController),
+  # so there's no new or create here.
 
   # GET /occasions/1/edit
   def edit
-  end
-
-  # POST /occasions or /occasions.json
-  def create
-    @occasion = Current.logbook.occasions.new(occasion_params)
-
-    respond_to do |format|
-      if @occasion.save
-        format.html { redirect_to @occasion, notice: "Occasion was successfully created." }
-        format.json { render :show, status: :created, location: @occasion }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @occasion.errors, status: :unprocessable_entity }
-      end
-    end
   end
 
   # PATCH/PUT /occasions/1 or /occasions/1.json

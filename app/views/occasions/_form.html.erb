@@ -19,14 +19,7 @@
         <option value="<%= name %>"></option>
       <% end %>
     </datalist>
-    <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-      <span class="mr-1">A new name adds the place, as a</span>
-      <% Place.kinds.each_key do |kind| %>
-        <%= form.label "place_kind_#{kind}", class: "chip min-h-9 px-3" do %>
-          <%= form.radio_button :place_kind, kind, checked: kind == (params.dig(:occasion, :place_kind) || "bar"), class: "sr-only" %> <%= kind.humanize %>
-        <% end %>
-      <% end %>
-    </div>
+    <%= render "places/new_kind", form:, chosen: params.dig(:occasion, :place_kind) %>
   </div>
 
   <div class="mb-6">
