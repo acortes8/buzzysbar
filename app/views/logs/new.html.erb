@@ -37,7 +37,7 @@
           <div class="mt-2 space-y-2">
             <% @log.occasions_that_night.each do |occasion| %>
               <%= form.label :occasion_id, value: occasion.id, class: "choice" do %>
-                <%= form.radio_button :occasion_id, occasion.id, class: "sr-only", data: { person_ids: occasion.person_ids, action: "log-form#pick" } %>
+                <%= form.radio_button :occasion_id, occasion.id, class: "sr-only", data: { occasion: true, person_ids: occasion.person_ids, action: "log-form#pick" } %>
                 <span class="font-semibold"><%= occasion.place.name %></span>
                 <% if occasion.people.any? %>
                   <span class="text-sm text-muted"><%= occasion.people.map(&:name).sort.to_sentence %></span>
@@ -52,7 +52,8 @@
         </fieldset>
       <% end %>
 
-      <div class="<%= "mt-4" if @log.occasions_that_night.any? %>" data-log-form-target="newPlace" <%= "hidden" if @log.occasion %>>
+      <%# Hidden by CSS while one of that night's occasions is picked (.log-new-place). %>
+      <div class="log-new-place <%= "mt-4" if @log.occasions_that_night.any? %>">
         <%= form.label :place_name, @log.occasions_that_night.any? ? "Place name" : "Where", class: "field-label" %>
         <%= autocomplete_field form, :place_name, list: "place-names", placeholder: "Bar name, or Home", class: input_class(@log, :place_name, "text-lg py-3") %>
         <datalist id="place-names">

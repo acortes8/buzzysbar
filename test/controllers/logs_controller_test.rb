@@ -15,7 +15,6 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
   test "should prefill from an occasion" do
     get new_log_url(occasion_id: occasions(:tiki_night).id)
     assert_select "input[type=radio][name=?][value=?][checked]", "drink_log[occasion_id]", occasions(:tiki_night).id.to_s
-    assert_select "[data-log-form-target=newPlace][hidden]"
   end
 
   test "should pick tonight's occasion" do
@@ -35,7 +34,7 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
   test "should only ask for a place when nothing was logged that night" do
     get new_log_url(occurred_on: "2026-10-02")
     assert_select "input[type=radio][name=?]", "drink_log[occasion_id]", count: 0
-    assert_select "[data-log-form-target=newPlace]:not([hidden]) label", "Where"
+    assert_select ".log-new-place label", "Where"
   end
 
   test "should log a drink at a chosen occasion" do

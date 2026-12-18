@@ -99,6 +99,13 @@
     @apply flex min-h-14 cursor-pointer flex-col justify-center rounded-xl border-[1.5px] border-line-strong px-4 py-2 text-cream select-none has-checked:border-cream has-checked:bg-lagoon-700 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent;
   }
 
+  /* "Log a drink" asks for a place name only for "Somewhere else", or when
+     nothing was logged that night: CSS, so it can't fall out of step with
+     the radio buttons while the list reloads. */
+  #log_where:has(input[data-occasion]:checked) .log-new-place {
+    display: none;
+  }
+
   /* A row of buttons, spaced by the row instead of the buttons' own margins. */
   .actions {
     @apply flex flex-wrap items-center gap-2;
