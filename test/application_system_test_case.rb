@@ -55,6 +55,6 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     enter "email_address", with: user.email_address
     enter "password", with: "password"
     press "Sign in"
-    assert_selector "h1", text: "Occasions"
+    assert_selector "h1", text: "Logbook"
   end
 end

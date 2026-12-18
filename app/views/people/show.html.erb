@@ -22,7 +22,7 @@
   </header>
 
   <section class="space-y-3">
-    <h2 class="section-title">Occasions</h2>
+    <h2 class="section-title">Visits</h2>
     <% occasions = @person.occasions.includes(:place).order(occurred_on: :desc) %>
     <% if occasions.any? %>
       <ul class="card divide-y divide-line p-0">
@@ -34,7 +34,7 @@
         <% end %>
       </ul>
     <% else %>
-      <p class="text-muted">Not at any occasions yet.</p>
+      <p class="text-muted">Not in the logbook yet.</p>
     <% end %>
   </section>
 </div>

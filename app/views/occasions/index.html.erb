@@ -1,21 +1,20 @@
-<% content_for :title, "Occasions" %>
+<% content_for :title, "Logbook" %>
 
 <div class="space-y-7">
   <% if notice.present? %>
     <p class="flash-notice" id="notice"><%= notice %></p>
   <% end %>
 
-  <div>
-    <h1 class="page-title">Occasions</h1>
-    <p class="mt-1 text-muted">Every night out and in, newest first. Logging a drink starts one.</p>
-  </div>
+  <h1 class="page-title">Logbook</h1>
 
   <div id="occasions" class="space-y-5">
     <% if @occasions.any? %>
-      <%= render @occasions %>
+      <% @occasions.group_by(&:occurred_on).each do |date, occasions| %>
+        <%= render "night", date:, occasions: %>
+      <% end %>
     <% else %>
       <div class="card text-center">
-        <p class="text-muted">No occasions yet.</p>
+        <p class="text-muted">Nothing logged yet.</p>
         <div class="actions mt-4 justify-center">
           <%= link_to "Log your first drink", new_log_path, class: "button-primary" %>
         </div>

@@ -12,6 +12,6 @@ class Rating < ApplicationRecord
     def person_was_at_occasion
       return if person.nil? || tasting.nil?
 
-      errors.add(:person, "wasn't at this occasion") unless tasting.occasion.people.include?(person)
+      errors.add(:person, "wasn't there") unless tasting.occasion.people.include?(person)
     end
 end
