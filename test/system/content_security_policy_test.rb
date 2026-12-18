@@ -28,6 +28,10 @@ class ContentSecurityPolicyTest < ApplicationSystemTestCase
     visit places_url
     assert_selector "#bar_map .leaflet-tile-loaded"
     assert_empty csp_violations
+
+    visit occasion_url(logbook.occasions.joins(:place).merge(Place.located).first)
+    assert_selector "#visit_map .leaflet-tile-loaded"
+    assert_empty csp_violations
   end
 
   private

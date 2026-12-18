@@ -10,10 +10,19 @@
   <% end %>
 
   <div class="min-w-0 flex-1 space-y-1.5">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-      <h3 class="text-xl font-bold"><%= heading %></h3>
-      <% if tasting.average_score %>
-        <span class="score">Average <%= format_score(tasting.average_score) %> / 5</span>
+    <div class="flex items-start gap-x-3">
+      <div class="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 gap-y-1 <%= "pt-2" if local_assigns[:actions] %>">
+        <h3 class="text-xl font-bold"><%= heading %></h3>
+        <% if tasting.average_score %>
+          <span class="score">Average <%= format_score(tasting.average_score) %> / 5</span>
+        <% end %>
+      </div>
+      <% if local_assigns[:actions] %>
+        <%= render layout: "options_menu", locals: { id: dom_id(tasting, :menu), label: "Options for #{tasting.drink.name}", class: "-mr-2 shrink-0" } do %>
+          <%= link_to "Rate or edit", edit_occasion_tasting_path(tasting.occasion, tasting), class: "nav-link" %>
+          <%= button_to "Remove drink", occasion_tasting_path(tasting.occasion, tasting), method: :delete, class: "nav-link w-full cursor-pointer text-left", form_class: "contents",
+                data: { turbo_confirm: "Remove #{tasting.drink.name} and its ratings from this visit?" } %>
+        <% end %>
       <% end %>
     </div>
 
@@ -37,11 +46,5 @@
       </ul>
     <% end %>
 
-    <% if local_assigns[:actions] %>
-      <div class="actions pt-2">
-        <%= link_to "Rate or edit", edit_occasion_tasting_path(tasting.occasion, tasting), class: "button-secondary min-h-9 px-4 text-sm" %>
-        <%= button_to "Remove", occasion_tasting_path(tasting.occasion, tasting), method: :delete, class: "button-tertiary min-h-9 px-4 text-sm", data: { turbo_confirm: "Remove this drink and its ratings?" } %>
-      </div>
-    <% end %>
   </div>
 </div>

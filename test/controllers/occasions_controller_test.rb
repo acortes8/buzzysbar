@@ -64,6 +64,22 @@ class OccasionsControllerTest < ActionDispatch::IntegrationTest
   test "should show occasion" do
     get occasion_url(@occasion)
     assert_response :success
+    assert_select "h1 a", 0
+    assert_select "#visit-menu a[href=?]", place_path(places(:bar), visit: @occasion.id), "View bar"
+    assert_select "#visit-menu a[href=?]", edit_occasion_path(@occasion), "Edit visit"
+    assert_select "form[action=?] button[data-turbo-confirm*=?]", occasion_path(@occasion), "The Tiki Hut on October 1st, 2026, with its 1 drink", text: "Delete visit"
+  end
+
+  test "shows a map for a bar with a location, and none for a home" do
+    places(:bar).update!(latitude: 41.8902, longitude: -87.6264)
+    get occasion_url(@occasion)
+    assert_select "#visit_map[data-controller=bar-map]"
+    assert_select "link[rel=stylesheet][href*=leaflet]"
+
+    home_visit = logbooks(:family).occasions.create!(place: places(:home), occurred_on: @occasion.occurred_on)
+    get occasion_url(home_visit)
+    assert_select "#visit_map", 0
+    assert_select "link[rel=stylesheet][href*=leaflet]", 0
   end
 
   test "should get edit" do

@@ -1,7 +1,11 @@
 <% content_for :title, @place.name %>
 
 <div class="space-y-8">
-  <%= link_to "← All places", places_path, class: "text-sm text-muted hover:text-cream" %>
+  <% if @from_visit %>
+    <%= link_to "← Back to the visit", @from_visit, class: "text-sm text-muted hover:text-cream" %>
+  <% else %>
+    <%= link_to "← All places", places_path, class: "text-sm text-muted hover:text-cream" %>
+  <% end %>
 
   <% if notice.present? %>
     <p class="flash-notice" id="notice"><%= notice %></p>
@@ -14,7 +18,7 @@
     <div class="min-w-0 flex-[999_1_28rem] space-y-3">
       <div class="flex flex-wrap items-center gap-3">
         <h1 class="page-title text-5xl"><%= @place.name %></h1>
-        <span class="tag <%= "tag-home" if @place.home? %>"><%= @place.kind.humanize %></span>
+        <%= place_kind_tag @place %>
       </div>
       <% if @place.published? %>
         <p><span class="tag tag-home font-normal">Published: <%= link_to "see the public review", bar_path(@place), class: "underline text-clay" %></span></p>

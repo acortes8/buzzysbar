@@ -35,11 +35,6 @@ class DrinkLog
     (Time.current - NIGHT_ENDS_AT).to_date
   end
 
-  # Starts a log for another drink at an existing occasion.
-  def self.for_occasion(occasion)
-    new(logbook: occasion.logbook, occasion_id: occasion.id.to_s, occurred_on: occasion.occurred_on, person_ids: occasion.person_ids)
-  end
-
   # The occasions already logged on this log's date, most recently logged to
   # first.
   def occasions_that_night

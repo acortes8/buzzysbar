@@ -3,7 +3,7 @@
   <div class="flex flex-wrap items-center gap-2">
     <%# The link covers the whole row. %>
     <%= link_to place.name, place, class: "text-lg font-bold text-cream after:absolute after:inset-0 hover:text-accent" %>
-    <span class="tag text-xs <%= "tag-home" if place.home? %>"><%= place.kind.humanize %></span>
+    <%= place_kind_tag place, "text-xs" %>
     <% if place.published? %><span class="tag tag-home text-xs">Public</span><% end %>
   </div>
   <span class="text-sm text-muted"><%= pluralize(place.occasions.size, "visit") %></span>

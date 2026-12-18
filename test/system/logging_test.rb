@@ -48,9 +48,20 @@ class LoggingTest < ApplicationSystemTestCase
     assert_no_selector "label.choice", text: "Lost Lake"
   end
 
-  test "logging another drink at the same occasion, then rating it" do
+  test "editing a visit from its menu" do
     visit occasion_url(occasions(:tiki_night))
-    press "Log another drink"
+    assert_no_link "The Tiki Hut"
+    assert_no_link "Edit visit"
+    find("#visit-menu summary").execute_script("this.click()")
+    press "Edit visit"
+
+    assert_selector "h1", text: "Editing visit"
+  end
+
+  test "logging another drink at the same occasion, then rating it" do
+    occasions(:tiki_night).update!(occurred_on: DrinkLog.tonight)
+
+    press "Log a drink"
     enter "Drink", with: "Saturn"
     press "Log it"
 
@@ -59,6 +70,7 @@ class LoggingTest < ApplicationSystemTestCase
     assert_selector "h3", text: "Mai Tai"
 
     within "##{dom_id(Tasting.find_by!(drink: drinks(:saturn)))}" do
+      find("summary").execute_script("this.click()")
       press "Rate or edit"
     end
     enter "tasting[ratings_attributes][0][score]", with: "4.5"

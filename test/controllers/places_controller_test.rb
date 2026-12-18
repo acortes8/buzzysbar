@@ -55,6 +55,17 @@ class PlacesControllerTest < ActionDispatch::IntegrationTest
   test "should show place" do
     get place_url(@place)
     assert_response :success
+    assert_select "a[href=?]", places_path, "← All places"
+  end
+
+  test "goes back to the visit it was opened from" do
+    get place_url(@place, visit: occasions(:tiki_night).id)
+    assert_select "a[href=?]", occasion_path(occasions(:tiki_night)), "← Back to the visit"
+  end
+
+  test "only goes back to a visit to this place" do
+    get place_url(@place, visit: occasions(:neighbors_night).id)
+    assert_select "a[href=?]", places_path, "← All places"
   end
 
   test "should get edit" do

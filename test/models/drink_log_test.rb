@@ -144,12 +144,4 @@ class DrinkLogTest < ActiveSupport::TestCase
     end
     assert_includes log.errors[:base], "Photo must be a JPEG, PNG, GIF, WebP, or HEIC image"
   end
-
-  test "for_occasion starts from the occasion, its date, and its people" do
-    log = DrinkLog.for_occasion(occasions(:tiki_night))
-    assert_equal logbooks(:family), log.logbook
-    assert_equal occasions(:tiki_night), log.occasion
-    assert_equal occasions(:tiki_night).occurred_on, log.occurred_on
-    assert_equal [ people(:one).id ], log.person_ids
-  end
 end

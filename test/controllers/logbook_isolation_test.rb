@@ -38,12 +38,18 @@ class LogbookIsolationTest < ActionDispatch::IntegrationTest
       person_url(people(:neighbor)),
       user_url(users(:neighbor)),
       edit_bottle_url(bottles(:neighbors_gin)),
-      edit_ingredient_url(ingredients(:neighbors_gin)),
-      new_log_url(occasion_id: occasions(:neighbors_night).id)
+      edit_ingredient_url(ingredients(:neighbors_gin))
     ].each do |url|
       get url
       assert_response :not_found, url
     end
+  end
+
+  test "can't log a drink to another logbook's occasion" do
+    assert_no_difference("Tasting.count") do
+      post log_url, params: { drink_log: { occasion_id: occasions(:neighbors_night).id, drink_name: "Saturn" } }
+    end
+    assert_response :unprocessable_entity
   end
 
   test "can't change or delete another logbook's records" do

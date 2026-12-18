@@ -13,6 +13,8 @@ class PlacesController < ApplicationController
 
   # GET /places/1 or /places/1.json
   def show
+    # Opened from a visit's "View bar", so the back link returns to it.
+    @from_visit = @place.occasions.find_by(id: params[:visit]) if params[:visit]
   end
 
   # GET /places/new

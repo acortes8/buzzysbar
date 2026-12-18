@@ -1,5 +1,6 @@
 <% content_for :title, @occasion.title %>
 <% place = @occasion.place %>
+<% content_for :head, stylesheet_link_tag("leaflet") if place.located? %>
 
 <div class="space-y-8">
   <%= link_to "← Logbook", occasions_path, class: "text-sm text-muted hover:text-cream" %>
@@ -12,35 +13,42 @@
     <div class="min-w-0 flex-[999_1_28rem] space-y-3">
       <p class="eyebrow"><%= @occasion.occurred_on.strftime("%A, %B %-d, %Y") %></p>
       <div class="flex flex-wrap items-center gap-3">
-        <h1 class="page-title"><%= link_to place.name, place, class: "text-cream hover:text-accent" %></h1>
-        <span class="tag <%= "tag-home" if place.home? %>"><%= place.kind.humanize %></span>
+        <h1 class="page-title"><%= place.name %></h1>
+        <%# The place's page, then edit and delete for the visit, kept in a menu so they don't read as being about the place or a drink. %>
+        <%= render layout: "options_menu", locals: { id: "visit-menu", label: "Visit options", class: "ml-auto sm:ml-0", menu_class: "sm:right-auto sm:left-0" } do %>
+          <%= link_to "View #{place.home? ? "home" : "bar"}", place_path(place, visit: @occasion.id), class: "nav-link" %>
+          <hr class="my-2 border-line">
+          <%= link_to "Edit visit", edit_occasion_path(@occasion), class: "nav-link" %>
+          <%= button_to "Delete visit", @occasion, method: :delete, class: "nav-link w-full cursor-pointer text-left", form_class: "contents",
+                data: { turbo_confirm: "Delete this visit to #{place.name} on #{@occasion.occurred_on.to_fs(:long_ordinal)}, with its #{pluralize(@occasion.tastings.size, "drink")} and photos? This can't be undone." } %>
+        <% end %>
       </div>
-      <% if @occasion.people.any? %>
-        <ul class="flex flex-wrap gap-2" aria-label="Who came">
-          <% @occasion.people.sort_by(&:name).each do |person| %>
-            <li><%= link_to person.name, person, class: "tag text-cream hover:text-accent" %></li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="text-muted">Nobody recorded.</p>
-      <% end %>
+      <div class="flex flex-wrap items-center gap-2">
+        <%= place_kind_tag place %>
+        <% if @occasion.people.any? %>
+          <ul class="contents" aria-label="Who came">
+            <% @occasion.people.sort_by(&:name).each do |person| %>
+              <li><%= link_to person.name, person, class: "tag text-cream hover:text-accent" %></li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="text-muted">Nobody recorded.</p>
+        <% end %>
+      </div>
       <% if @occasion.notes.present? %>
         <div class="max-w-2xl text-lg text-muted"><%= simple_format @occasion.notes %></div>
       <% end %>
     </div>
-    <div class="actions">
-      <%= link_to "Edit", edit_occasion_path(@occasion), class: "button-secondary" %>
-      <%= button_to "Delete", @occasion, method: :delete, class: "button-tertiary", data: { turbo_confirm: "Delete this visit and its drinks?" } %>
-    </div>
+
+    <%# Only bars can have a location; homes never keep one. %>
+    <% if place.located? %>
+      <div id="visit_map" class="h-48 flex-[1_1_18rem] overflow-hidden rounded-2xl border border-line sm:h-56" data-controller="bar-map"
+           data-bar-map-bars-value="<%= bar_map_pins([ place ]).to_json %>" aria-label="Map of where <%= place.name %> is"></div>
+    <% end %>
   </header>
 
   <section class="space-y-3">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="section-title">Drinks</h2>
-      <div class="actions">
-        <%= link_to "Log another drink", new_log_path(occasion_id: @occasion.id), class: "button-primary" %>
-      </div>
-    </div>
+    <h2 class="section-title">Drinks</h2>
     <% if @occasion.tastings.any? %>
       <div class="card divide-y divide-line py-2">
         <% @occasion.tastings.each do |tasting| %>
