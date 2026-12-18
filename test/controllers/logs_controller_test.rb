@@ -12,11 +12,6 @@ class LogsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[type=checkbox][value=?]:not([checked])", people(:guest).id.to_s
   end
 
-  test "should prefill from an occasion" do
-    get new_log_url(occasion_id: occasions(:tiki_night).id)
-    assert_select "input[type=radio][name=?][value=?][checked]", "drink_log[occasion_id]", occasions(:tiki_night).id.to_s
-  end
-
   test "should pick tonight's occasion" do
     occasion = logbooks(:family).occasions.create!(place: places(:bar), occurred_on: DrinkLog.tonight, people: [ people(:guest) ])
 

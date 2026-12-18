@@ -1,0 +1,13 @@
+<%# A three-dots button that opens a small menu of actions, used as a layout:
+    render layout: "options_menu", locals: { id: "visit-menu", label: "Visit options" } do ... end
+    Pass menu_class: to place the menu; it opens under the button's right edge by default.
+    Like the header's "More", it's a <details>, so tapping the dots again closes it. %>
+<details id="<%= id %>" class="<%= local_assigns[:class] %> relative">
+  <summary class="flex size-11 cursor-pointer list-none items-center justify-center rounded-full text-muted hover:bg-lagoon-700 hover:text-cream focus-visible:outline-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+    <span class="sr-only"><%= label %></span>
+    <svg aria-hidden="true" class="size-6" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+  </summary>
+  <div class="absolute top-full right-0 z-20 mt-2 flex w-52 flex-col rounded-2xl border border-line bg-lagoon-800 p-2 shadow-xl shadow-black/40 <%= local_assigns[:menu_class] %>">
+    <%= yield %>
+  </div>
+</details>

@@ -69,6 +69,11 @@
   .tag-home {
     @apply bg-clay/15 text-clay;
   }
+  /* A place's kind (place_kind_tag): outlined, so it stands apart from the
+     filled pills of people's names. */
+  .tag-place {
+    @apply bg-transparent ring-1 ring-current/60 ring-inset;
+  }
   .page-title {
     @apply text-4xl leading-tight font-bold tracking-tight text-cream;
   }
