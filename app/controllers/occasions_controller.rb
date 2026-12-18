@@ -23,7 +23,7 @@ class OccasionsController < ApplicationController
   def update
     respond_to do |format|
       if @occasion.update(occasion_params)
-        format.html { redirect_to @occasion, notice: "Occasion was successfully updated.", status: :see_other }
+        format.html { redirect_to @occasion, notice: "#{@occasion.title} was updated.", status: :see_other }
         format.json { render :show, status: :ok, location: @occasion }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -37,7 +37,7 @@ class OccasionsController < ApplicationController
     @occasion.destroy!
 
     respond_to do |format|
-      format.html { redirect_to occasions_path, notice: "Occasion was successfully destroyed.", status: :see_other }
+      format.html { redirect_to occasions_path, notice: "#{@occasion.title} was deleted.", status: :see_other }
       format.json { head :no_content }
     end
   end

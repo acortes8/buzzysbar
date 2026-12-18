@@ -1,13 +1,7 @@
-<%# An occasion's card on the occasions list: when, where, who, and each drink with its score. %>
+<%# An occasion on the occasions list, within its night's card (occasions/_night): where, who, and each drink with its score. %>
 <% place = occasion.place %>
 <% images = (occasion.photos.map(&:image) + occasion.tastings.map(&:photo)).select(&:attached?).first(4) %>
-<article id="<%= dom_id occasion %>" class="card flex flex-wrap gap-6">
-  <div class="w-16 shrink-0 text-center">
-    <div class="eyebrow"><%= occasion.occurred_on.strftime("%b") %></div>
-    <div class="text-4xl leading-none font-bold"><%= occasion.occurred_on.day %></div>
-    <div class="text-sm text-muted"><%= occasion.occurred_on.strftime("%a") %></div>
-  </div>
-
+<section id="<%= dom_id occasion %>" class="flex flex-wrap gap-6 py-5 first:pt-0 last:pb-0">
   <div class="min-w-0 flex-[999_1_24rem] space-y-3">
     <div class="flex flex-wrap items-center gap-2.5">
       <h2 class="text-2xl leading-tight font-bold"><%= link_to place.name, occasion, class: "text-cream hover:text-accent" %></h2>
@@ -47,4 +41,4 @@
       <% end %>
     </div>
   <% end %>
-</article>
+</section>

@@ -7,7 +7,7 @@
     <p class="card text-muted">Nothing logged yet. Stats appear once you've logged a drink.</p>
   <% else %>
     <dl id="totals" class="grid grid-cols-2 gap-3 md:grid-cols-4">
-      <% [ [ @stats.occasions_count, "occasion" ], [ @stats.tastings_count, "drink logged", "drinks logged" ],
+      <% [ [ @stats.occasions_count, "visit" ], [ @stats.tastings_count, "drink logged", "drinks logged" ],
            [ @stats.drinks_tried_count, "different drink", "different drinks" ], [ @stats.bars_visited_count, "bar visited", "bars visited" ] ].each do |count, singular, plural| %>
         <div class="card p-5">
           <dd class="text-4xl font-bold"><%= count %></dd>

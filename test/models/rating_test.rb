@@ -37,6 +37,6 @@ class RatingTest < ActiveSupport::TestCase
     stranger = logbooks(:family).people.create!(name: "Stranger")
     rating = Rating.new(tasting: @tasting, person: stranger, score: 3)
     assert_not rating.valid?
-    assert_includes rating.errors[:person], "wasn't at this occasion"
+    assert_includes rating.errors[:person], "wasn't there"
   end
 end

@@ -6,7 +6,7 @@ class DemoTest < ApplicationSystemTestCase
     press "Try the demo"
 
     assert_selector "#demo-banner", text: "You're in the demo"
-    assert_selector "h1", text: "Occasions"
+    assert_selector "h1", text: "Logbook"
     assert_text "The Coconut Lantern"
   end
 end

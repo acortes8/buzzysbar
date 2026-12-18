@@ -6,10 +6,10 @@ class OccasionsControllerTest < ActionDispatch::IntegrationTest
     login_as users(:one)
   end
 
-  test "home page is the occasions list" do
+  test "home page is the logbook" do
     get root_url
     assert_response :success
-    assert_select "h1", "Occasions"
+    assert_select "h1", "Logbook"
   end
 
   test "should get index" do
@@ -17,10 +17,21 @@ class OccasionsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test "the list sends new occasions through logging a drink" do
+  test "groups occasions on the same date into one night, in the order we went" do
+    later = logbooks(:family).occasions.create!(place: places(:home), occurred_on: @occasion.occurred_on)
+    other_night = logbooks(:family).occasions.create!(place: places(:home), occurred_on: @occasion.occurred_on - 1)
+
+    get occasions_url
+    assert_select "#occasions > article", 2
+    assert_select "#night_#{@occasion.occurred_on.iso8601} section", 2 do |sections|
+      assert_equal [ dom_id(@occasion), dom_id(later) ], sections.map { |section| section["id"] }
+    end
+    assert_select "#night_#{other_night.occurred_on.iso8601} section##{dom_id(other_night)}"
+  end
+
+  test "the logbook has no new-occasion button" do
     get occasions_url
     assert_select "a[href=?]", "/occasions/new", count: 0
-    assert_select "p", /Logging a drink starts one/
   end
 
   test "there's no page for a new occasion" do
